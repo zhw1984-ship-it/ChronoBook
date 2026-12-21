@@ -1,0 +1,9 @@
+## Interface: 38002, 11505, 11504, 11503, 11502, 11501, 11500, 11405, 11404, 11403, 11402, 20405, 20404, 30405, 30404, 30403
+## Title: 时光手帐 ChronoBook
+## Notes: 记录角色与金币流水，导出加密文件后导入时光手帐在线版
+## Author: ChronoBook
+## Version: 1.2.0
+## SavedVariables: ChronoBookDB
+
+ChronoBook.lua
+UI.lua

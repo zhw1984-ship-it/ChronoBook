@@ -1,0 +1,33 @@
+时光手帐 · 时光服插件加密导出助手 使用说明
+
+一、安装插件
+0. 将压缩包内的 ChronoBook 文件夹放入 客户端目录/Interface/AddOns/ChronoBook
+   （时光服通常为 _classic_titan_/Interface/AddOns/ChronoBook，确认存在 ChronoBook.toc，
+   不要把压缩包外层文件夹一起放进去）。重启游戏，在角色选择界面「插件」列表中勾选
+   「时光手帐 ChronoBook」；如提示版本过期，请勾选「加载过期插件」。
+
+二、在游戏内生成加密导出数据
+1. 登录游戏角色后，输入 /cb（或 /chronobook）打开「时光手帐」插件窗口。
+2. 切换到「导出加密」页，点击「导出当前角色」或「导出全部角色」。
+3. 退出游戏，或在聊天框输入 /reload 让插件把最新导出数据写入本地文件。
+   （本地文件位置：客户端目录/WTF/Account/你的账号/SavedVariables/ChronoBook.lua，
+   注意不是顶层的 WTF/SavedVariables 文件夹）
+
+三、运行桌面导出助手（在桌面生成加密文件）
+- Windows：双击「一键导出.bat」（或直接双击 ChronoBookSync.exe）。
+- macOS：双击「一键导出.command」（首次打开如被系统拦截，请右键选择「打开」）。
+- 助手会在桌面生成 ChronoBook-Export-时间.cbx 加密导出文件。
+- 如果提示找不到 ChronoBook.lua，确认已正确安装并启用插件、登录过角色并退出游戏或
+  执行过 /reload；也可以把 ChronoBook.lua 文件或游戏 WTF 目录拖进窗口后按回车，
+  或使用命令行指定路径：
+  Windows：ChronoBookSync.exe -file "C:\路径\ChronoBook.lua"
+  macOS：./ChronoBookSync-mac -file "/路径/ChronoBook.lua"
+- 可通过 -out 参数指定导出文件路径，例如：
+  Windows：ChronoBookSync.exe -out "D:\ChronoBook.cbx"
+
+四、上传导入在线版
+打开时光手帐在线版「插件同步」页面，选择桌面生成的 .cbx 文件，解析预览后确认导入。
+重复导入会自动按记录唯一标识跳过，不会产生重复流水；云端已有同名角色时会自动匹配。
+
+五、安全提示
+插件不再保存账号密码，也不直接联网上传；导出文件为加密数据，仅用于在线版导入。

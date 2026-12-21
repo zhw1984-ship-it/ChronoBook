@@ -1,0 +1,26 @@
+export default defineAppConfig({
+  pages: [
+    "pages/login/index",
+    "pages/register/index",
+    "pages/home/index",
+    "pages/new/index",
+    "pages/new-mode/index",
+    "pages/daily-ledger/index",
+    "pages/edit/index",
+    "pages/ledger/index",
+    "pages/ledger-add/index",
+    "pages/raids/index",
+    "pages/characters/index",
+    "pages/achievements/index",
+    "pages/stats/index",
+    "pages/categories/index",
+    "pages/me/index",
+  ],
+  window: {
+    backgroundTextStyle: "light",
+    navigationBarBackgroundColor: "#050505",
+    navigationBarTitleText: "时光手帐",
+    navigationBarTextStyle: "white",
+    backgroundColor: "#050505",
+  },
+});
