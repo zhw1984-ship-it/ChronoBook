@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, field_validator
 
+from app.schemas.auth import validate_password_strength
+
 
 class PermissionDefinition(BaseModel):
     code: str
@@ -107,6 +109,19 @@ class AdminStatusUpdateRequest(BaseModel):
     def validate_for_status(self) -> None:
         if self.status == 0 and not self.reason:
             raise ValueError("禁用账号必须填写原因")
+
+
+class AdminResetPasswordRequest(BaseModel):
+    new_password: str | None = None
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if not value:
+            return None
+        return validate_password_strength(value)
 
 
 class AdminResetPasswordResponse(BaseModel):

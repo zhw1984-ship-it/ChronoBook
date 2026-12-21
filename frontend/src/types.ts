@@ -218,6 +218,25 @@ export interface RaidInstanceRanking {
   transaction_count: number;
 }
 
+export interface ItemTradeStatItem {
+  item_name: string;
+  transaction_count: number;
+  total_copper: number;
+  avg_copper: number;
+}
+
+export interface ItemTradeStats {
+  purchased_total_copper: number;
+  purchased_count: number;
+  purchased_unique_count: number;
+  sold_total_copper: number;
+  sold_count: number;
+  sold_unique_count: number;
+  net_copper: number;
+  purchased_items: ItemTradeStatItem[];
+  sold_items: ItemTradeStatItem[];
+}
+
 export interface PersonalStats {
   start_at: string;
   end_at: string;
@@ -232,6 +251,7 @@ export interface PersonalStats {
   category_breakdown: CategoryBreakdown[];
   character_ranking: CharacterRanking[];
   raid_instance_ranking: RaidInstanceRanking[];
+  item_trade_stats: ItemTradeStats;
 }
 
 export interface PermissionDefinition {
@@ -445,4 +465,124 @@ export interface PluginImportCommitResult {
   income_total_copper: number;
   expense_total_copper: number;
   errors: PluginImportErrorItem[];
+}
+
+export interface GoldQuote {
+  server: string;
+  camp: string;
+  price_per_10000: number;
+  deal_price_per_10000: number | null;
+  listing_price_per_10000: number | null;
+  gold_per_rmb: number | null;
+}
+
+export interface GoldMarketPayload {
+  market: string;
+  market_name: string;
+  unit: string;
+  price_basis: string;
+  average_price: number;
+  average_listing_price: number | null;
+  listing_diff_percent: number | null;
+  average_gold_per_rmb: number;
+  sample_count: number;
+  updated_date: string | null;
+  updated_at?: string | null;
+  source: string;
+  quotes: GoldQuote[];
+  partial_errors?: string[];
+}
+
+export interface GoldHistoryPoint {
+  date: string;
+  price: number;
+  gold_per_rmb: number;
+  sample_count: number;
+  source: string;
+  source_updated_at: string | null;
+}
+
+export interface GoldHistoryResponse {
+  market: string;
+  market_name: string;
+  unit: string;
+  days: number;
+  updated_at: string | null;
+  latest: GoldHistoryPoint | null;
+  points: GoldHistoryPoint[];
+  note: string | null;
+  disclaimer: string;
+}
+
+export interface GearPriceItem {
+  item_id: number;
+  name: string;
+  raid: string;
+  raid_name: string;
+  difficulty: string;
+  quality: string;
+  bid: number | null;
+  median: number | null;
+  p75: number | null;
+  n_raids: number;
+  is_p7?: boolean;
+}
+
+export interface GearP7Status {
+  status: "ready" | "pending" | "empty" | string;
+  detected: boolean;
+  available: boolean;
+  sample_total: number;
+  priced_count: number;
+  raids: string[];
+  note: string;
+}
+
+export interface GearPricePayload {
+  category: string;
+  source: string;
+  source_url: string;
+  price_basis: string;
+  source_updated_at: string | null;
+  history_days: number;
+  servers: string[];
+  sample_total: number;
+  locked_count: number;
+  preview_count: number;
+  disclaimer: string;
+  p7?: GearP7Status;
+  items: GearPriceItem[];
+}
+
+export type NewsPayload = GoldMarketPayload | GearPricePayload | null;
+
+export interface NewsItem {
+  id: number;
+  kind: number;
+  kind_name: string;
+  title: string;
+  summary: string | null;
+  url: string | null;
+  source_name: string;
+  payload: NewsPayload;
+  published_at: string | null;
+  fetched_at: string;
+  is_pinned: number;
+  is_banner: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NewsListResponse {
+  items: NewsItem[];
+  last_refreshed_at: string | null;
+}
+
+export interface NewsRefreshResponse {
+  items: NewsItem[];
+  last_refreshed_at: string | null;
+  added: number;
+  updated: number;
+  errors: string[];
+  message: string;
 }

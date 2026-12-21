@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
-import { Text, View } from "@tarojs/components";
+import { useEffect, useMemo, useState } from "react";
+import { Button, Text, View } from "@tarojs/components";
 import Taro, { useRouter } from "@tarojs/taro";
 import { ApiError, transactionsApi } from "../../api";
 import { RequireAuth, useToast } from "../../auth";
+import { PosterModal } from "../../components/PosterModal";
 import { MobileShell } from "../../components/Shell";
+import { buildLedgerPosterData } from "../../poster";
 import { EmptyState, LoadingBlock } from "../../components/ui";
 import type { DailyLedgerGroup, Transaction } from "../../types";
 import {
@@ -22,6 +24,7 @@ function DailyLedgerContent() {
   const [items, setItems] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [posterOpen, setPosterOpen] = useState(false);
 
   useEffect(() => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -67,6 +70,18 @@ function DailyLedgerContent() {
 
   const income = group?.income_total_copper ?? 0;
   const expense = group?.expense_total_copper ?? 0;
+  const posterData = useMemo(
+    () =>
+      buildLedgerPosterData({
+        eyebrow: "DAILY LEDGER · 日常收支",
+        title: formatRaidDate(date),
+        subtitle: `${date} · 日常收支`,
+        income,
+        expense,
+        items,
+      }),
+    [date, income, expense, items],
+  );
 
   return (
     <MobileShell showNav={false}>
@@ -95,6 +110,14 @@ function DailyLedgerContent() {
           </View>
         </View>
       </View>
+
+      <Button
+        className="btn btn-ghost m-raid-add-btn poster-trigger-btn"
+        disabled={loading || items.length === 0}
+        onClick={() => setPosterOpen(true)}
+      >
+        生成海报
+      </Button>
 
       <View className="m-section">
         <View className="m-section-head">
@@ -137,6 +160,12 @@ function DailyLedgerContent() {
           </View>
         )}
       </View>
+
+      <PosterModal
+        open={posterOpen}
+        data={posterData}
+        onClose={() => setPosterOpen(false)}
+      />
     </MobileShell>
   );
 }

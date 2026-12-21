@@ -17,6 +17,10 @@ import type {
   DailyLedgerGroupList,
   RaidLedgerGroupList,
   RolePermissionMatrix,
+  GoldHistoryResponse,
+  NewsItem,
+  NewsListResponse,
+  NewsRefreshResponse,
   Transaction,
   TransactionBatchResponse,
   TransactionList,
@@ -145,6 +149,11 @@ export const authApi = {
     request<{ message: string }>("/auth/change-password", {
       method: "POST",
       body: JSON.stringify(payload),
+    }),
+  forgotPassword: (account: string) =>
+    request<{ message: string }>("/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ account }),
     }),
 };
 
@@ -337,9 +346,10 @@ export const adminApi = {
       method: "PATCH",
       body: JSON.stringify({ status, reason }),
     }),
-  resetPassword: (id: number) =>
+  resetPassword: (id: number, newPassword?: string) =>
     request<AdminResetPasswordResult>(`/admin/users/${id}/reset-password`, {
       method: "POST",
+      body: JSON.stringify({ new_password: newPassword || null }),
     }),
   ledgers: (params?: { keyword?: string; page?: number; page_size?: number }) =>
     request<AdminLedgerUserList>(`/admin/ledgers${buildQuery(params as QueryParams)}`),
@@ -378,6 +388,19 @@ export const adminApi = {
     }),
   deleteCategory: (id: number) =>
     request<{ message: string }>(`/admin/categories/${id}`, { method: "DELETE" }),
+};
+
+export const newsApi = {
+  list: () => request<NewsListResponse>("/news"),
+  goldHistory: (market: string, days = 30) =>
+    request<GoldHistoryResponse>(`/news/gold-history?market=${encodeURIComponent(market)}&days=${days}`),
+  banners: () => request<NewsItem[]>("/news/banners"),
+  refresh: () => request<NewsRefreshResponse>("/news/refresh", { method: "POST" }),
+  updateDisplay: (id: number, payload: { is_pinned?: number; is_banner?: number }) =>
+    request<NewsItem>(`/news/${id}/display`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
 };
 
 export interface PluginImportPayload {

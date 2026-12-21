@@ -8,6 +8,7 @@ export function Icon({
     | "book"
     | "plus"
     | "users"
+    | "news"
     | "chart"
     | "user"
     | "folder"
@@ -66,6 +67,14 @@ export function Icon({
           <circle cx="9" cy="7" r="4" />
           <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
           <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      );
+    case "news":
+      return (
+        <svg {...common}>
+          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h11A1.5 1.5 0 0 1 18 5.5V20H5.5A1.5 1.5 0 0 1 4 18.5v-13Z" />
+          <path d="M18 8h2v10a2 2 0 0 1-2 2" />
+          <path d="M7.5 8.5h7M7.5 12.5h7M7.5 16.5h4" />
         </svg>
       );
     case "chart":

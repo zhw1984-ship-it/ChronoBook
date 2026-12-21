@@ -5,6 +5,7 @@ from app.core.config import get_settings
 from app.schemas.auth import (
     AuthResponse,
     ChangePasswordRequest,
+    ForgotPasswordRequest,
     LoginRequest,
     MessageResponse,
     ProfileUpdateRequest,
@@ -142,6 +143,19 @@ def update_me(
 ) -> UserResponse:
     user = auth_service.update_profile(db, current_user, payload)
     return UserResponse.model_validate(user)
+
+
+@router.post(
+    "/forgot-password",
+    response_model=MessageResponse,
+    summary="忘记密码：重置并邮件发送新密码",
+)
+def forgot_password(
+    payload: ForgotPasswordRequest,
+    db: DbSession,
+) -> MessageResponse:
+    auth_service.reset_password_by_email(db, payload)
+    return MessageResponse(message="密码已重置，新密码已发送至注册邮箱，请查收邮件后登录并修改密码")
 
 
 @router.post("/change-password", response_model=MessageResponse, summary="修改密码")

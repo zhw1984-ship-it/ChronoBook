@@ -142,6 +142,16 @@ export default function LoginPage() {
                 </View>
               </View>
             </View>
+            {!bindToken && (
+              <View className="auth-inline-links">
+                <Text
+                  className="t-link"
+                  onClick={() => void Taro.navigateTo({ url: "/pages/forgot-password/index" })}
+                >
+                  忘记密码？
+                </Text>
+              </View>
+            )}
             {bindToken && (
               <Text className="t-p">
                 绑定成功后，下次可直接使用微信一键登录。

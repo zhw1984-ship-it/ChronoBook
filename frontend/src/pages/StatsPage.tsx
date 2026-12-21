@@ -9,7 +9,9 @@ import {
 } from "../api";
 import { useToast } from "../auth";
 import { DesktopShell } from "../components/Shell";
+import { PosterModal } from "../components/PosterModal";
 import { EmptyState, LoadingBlock, MultiSelect } from "../components/ui";
+import { buildStatsPosterData, formatPosterDateRange } from "../poster";
 import type {
   Category,
   Character,
@@ -207,13 +209,14 @@ export function StatsPage() {
     characters: Character[];
     instances: RaidInstance[];
   }>({ categories: [], characters: [], instances: [] });
-  const [range, setRange] = useState<RangeValue>(makeRangeValue("month"));
+  const [range, setRange] = useState<RangeValue>(makeRangeValue("week"));
   const [characterIds, setCharacterIds] = useState<number[]>([]);
   const [instanceIds, setInstanceIds] = useState<number[]>([]);
   const [categoryIds, setCategoryIds] = useState<number[]>([]);
   const [stats, setStats] = useState<PersonalStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [posterOpen, setPosterOpen] = useState(false);
 
   useEffect(() => {
     Promise.all([categoriesApi.list(), charactersApi.list(), raidInstancesApi.list()])
@@ -275,6 +278,26 @@ export function StatsPage() {
   }));
 
   const net = stats?.net_income_copper ?? 0;
+  const rangeTitle = range.preset === "custom" ? "区间" : RANGE_PRESET_LABELS[range.preset];
+  const posterData = useMemo(() => {
+    if (!stats) return null;
+    const names = (items: Array<{ id: number; name: string }>, ids: number[]) =>
+      items.filter((item) => ids.includes(item.id)).map((item) => item.name);
+    const filters: string[] = [];
+    const characterNames = names(meta.characters, characterIds);
+    const instanceNames = names(meta.instances, instanceIds);
+    const categoryNames = names(meta.categories, categoryIds);
+    if (characterNames.length > 0) filters.push(`角色：${characterNames.join("、")}`);
+    if (instanceNames.length > 0) filters.push(`副本：${instanceNames.join("、")}`);
+    if (categoryNames.length > 0) filters.push(`分类：${categoryNames.join("、")}`);
+    return buildStatsPosterData(stats, {
+      eyebrow: "STATS REPORT · 收支统计",
+      title: `${rangeTitle}收支报告`,
+      subtitle: `${formatPosterDateRange(stats.start_at, stats.end_at)} · 共 ${
+        stats.transaction_count
+      } 笔${filters.length > 0 ? ` · ${filters.join(" · ")}` : ""}`,
+    });
+  }, [stats, meta, characterIds, instanceIds, categoryIds, rangeTitle]);
 
   return (
     <DesktopShell>
@@ -285,9 +308,19 @@ export function StatsPage() {
           <p>看清每一次冒险的收益与投入，所有统计均排除隐藏与已删除流水。</p>
         </div>
         {stats && (
-          <div className="stats-period">
-            {formatDate(stats.start_at)} 至 {formatDate(stats.end_at)} ·{" "}
-            {stats.granularity === "week" ? "按周聚合" : "按日聚合"}
+          <div className="stats-heading-side">
+            <div className="stats-period">
+              {formatDate(stats.start_at)} 至 {formatDate(stats.end_at)} ·{" "}
+              {stats.granularity === "week" ? "按周聚合" : "按日聚合"}
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm poster-trigger-btn"
+              disabled={stats.transaction_count === 0}
+              onClick={() => setPosterOpen(true)}
+            >
+              生成分享海报
+            </button>
           </div>
         )}
       </div>
@@ -512,6 +545,76 @@ export function StatsPage() {
                 </div>
               </section>
 
+              <section className="stats-two-col">
+                <div className="panel">
+                  <div className="panel-title-row">
+                    <h3>购买装备分析</h3>
+                    <span className="muted">
+                      共 {stats.item_trade_stats.purchased_count} 笔 · 合计{" "}
+                      {formatMoney(stats.item_trade_stats.purchased_total_copper)}
+                    </span>
+                  </div>
+                  {stats.item_trade_stats.purchased_items.length === 0 ? (
+                    <div className="chart-empty">当前范围内没有带物品名称的购买支出</div>
+                  ) : (
+                    <table className="data-table compact-table">
+                      <thead>
+                        <tr>
+                          <th>物品</th>
+                          <th className="num">笔数</th>
+                          <th className="num">总金额</th>
+                          <th className="num">均价</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {stats.item_trade_stats.purchased_items.map((item) => (
+                          <tr key={item.item_name}>
+                            <td>{item.item_name}</td>
+                            <td className="num">{item.transaction_count}</td>
+                            <td className="num expense">{formatMoney(item.total_copper)}</td>
+                            <td className="num">{formatMoney(item.avg_copper)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+
+                <div className="panel">
+                  <div className="panel-title-row">
+                    <h3>出售装备分析</h3>
+                    <span className="muted">
+                      共 {stats.item_trade_stats.sold_count} 笔 · 合计{" "}
+                      {formatMoney(stats.item_trade_stats.sold_total_copper)}
+                    </span>
+                  </div>
+                  {stats.item_trade_stats.sold_items.length === 0 ? (
+                    <div className="chart-empty">当前范围内没有带物品名称的出售收入</div>
+                  ) : (
+                    <table className="data-table compact-table">
+                      <thead>
+                        <tr>
+                          <th>物品</th>
+                          <th className="num">笔数</th>
+                          <th className="num">总金额</th>
+                          <th className="num">均价</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {stats.item_trade_stats.sold_items.map((item) => (
+                          <tr key={item.item_name}>
+                            <td>{item.item_name}</td>
+                            <td className="num">{item.transaction_count}</td>
+                            <td className="num income">{formatMoney(item.total_copper)}</td>
+                            <td className="num">{formatMoney(item.avg_copper)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              </section>
+
               <section className="panel">
                 <div className="panel-title-row">
                   <h3>分类汇总明细</h3>
@@ -568,6 +671,12 @@ export function StatsPage() {
           </div>
         )
       )}
+
+      <PosterModal
+        open={posterOpen}
+        data={posterData}
+        onClose={() => setPosterOpen(false)}
+      />
     </DesktopShell>
   );
 }

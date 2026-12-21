@@ -10,7 +10,8 @@ import { CategoriesPage } from "./pages/CategoriesPage";
 import { CharactersPage } from "./pages/CharactersPage";
 import { HomePage } from "./pages/HomePage";
 import { NewTransactionPage } from "./pages/NewTransactionPage";
-import { LoginPage, RegisterPage } from "./pages/AuthPages";
+import { NewsPage } from "./pages/NewsPage";
+import { ForgotPasswordPage, LoginPage, RegisterPage } from "./pages/AuthPages";
 import {
   MobileAchievementsPage,
   MobileCategoriesPage,
@@ -25,6 +26,7 @@ import {
   MobileRaidLedgerDetailPage,
   MobileStatsPage,
 } from "./pages/MobilePages";
+import { MobileNewsPage } from "./pages/MobileNewsPage";
 import { MobileRaidPickerPage } from "./pages/MobileRaidPickerPage";
 import { MobilePluginImportPage } from "./pages/MobilePluginImportPage";
 import { DownloadPage } from "./pages/DownloadPage";
@@ -52,6 +54,8 @@ export default function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/m/login" element={<LoginPage />} />
       <Route path="/m/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/m/forgot-password" element={<ForgotPasswordPage />} />
 
       <Route path="/" element={<HomeEntry />} />
       <Route
@@ -83,6 +87,14 @@ export default function App() {
         element={
           <RequireAuth>
             <StatsPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/news"
+        element={
+          <RequireAuth>
+            <NewsPage />
           </RequireAuth>
         }
       />
@@ -221,6 +233,14 @@ export default function App() {
         element={
           <RequireAuth>
             <MobileCharactersPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/m/news"
+        element={
+          <RequireAuth>
+            <MobileNewsPage />
           </RequireAuth>
         }
       />

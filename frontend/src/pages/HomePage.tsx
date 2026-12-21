@@ -6,6 +6,7 @@ import {
   categoriesApi,
   charactersApi,
   dashboardApi,
+  newsApi,
   raidInstancesApi,
   transactionsApi,
 } from "../api";
@@ -29,6 +30,7 @@ import type {
   Category,
   Character,
   DashboardOverview,
+  NewsItem,
   RaidInstance,
   Transaction,
   TransactionList,
@@ -58,6 +60,7 @@ export function HomePage() {
   }>({ categories: [], characters: [], instances: [] });
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const [achievements, setAchievements] = useState<AchievementSummary | null>(null);
+  const [banners, setBanners] = useState<NewsItem[]>([]);
   const [metaKey, setMetaKey] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -113,6 +116,21 @@ export function HomePage() {
       })
       .catch(() => {
         // 成就信息加载失败时不影响账本主流程
+      });
+    return () => {
+      active = false;
+    };
+  }, [metaKey]);
+
+  useEffect(() => {
+    let active = true;
+    newsApi
+      .banners()
+      .then((data) => {
+        if (active) setBanners(data);
+      })
+      .catch(() => {
+        // 首页 Banner 加载失败时不影响账本主流程
       });
     return () => {
       active = false;
@@ -254,6 +272,65 @@ export function HomePage() {
         </div>
       </div>
 
+      {banners.length > 0 && (
+        <section className="home-news-banner">
+          <div className="home-news-banner-head">
+            <div>
+              <div className="ledger-achievement-eyebrow">LATEST NEWS · 首页推荐</div>
+              <h2>艾泽拉斯资讯速递</h2>
+            </div>
+            <Link to="/news" className="btn btn-sm btn-ghost">
+              查看全部资讯 →
+            </Link>
+          </div>
+          <div className="home-news-banner-grid">
+            {banners.map((item) => {
+              const content = (
+                <>
+                  <div className="home-news-banner-top">
+                    <span
+                      className={`badge ${item.kind === 1 ? "badge-system" : "badge-gold"}`}
+                    >
+                      {item.kind_name}
+                    </span>
+                    <span className="home-news-banner-source">{item.source_name}</span>
+                  </div>
+                  <div className="home-news-banner-title">{item.title}</div>
+                  {item.summary && (
+                    <div className="home-news-banner-summary">{item.summary}</div>
+                  )}
+                  <div className="home-news-banner-foot">
+                    {item.kind === 2
+                      ? "实时行情 · 点击查看详情"
+                      : item.kind === 3
+                        ? "装备参考价 · 点击查看详情"
+                        : item.published_at
+                          ? item.published_at.slice(0, 10)
+                          : "查看详情"}
+                    <span className="home-news-banner-arrow">→</span>
+                  </div>
+                </>
+              );
+              return item.kind === 1 && item.url ? (
+                <a
+                  key={item.id}
+                  className="home-news-banner-card"
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {content}
+                </a>
+              ) : (
+                <Link key={item.id} className="home-news-banner-card" to="/news">
+                  {content}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <section className="ledger-achievement-hero">
         <div className="ledger-achievement-main">
           <div className="ledger-achievement-eyebrow">MY TITLES · 我当前的打团称号</div>
@@ -310,17 +387,17 @@ export function HomePage() {
 
       <section className="overview-grid">
         <div className="overview-card income">
-          <div className="overview-label">本周收入</div>
+          <div className="overview-label">本CD收入</div>
           <div className="overview-value">{formatGold(overview?.week_income_copper ?? 0)}</div>
           <div className="overview-foot">周一至周日累计</div>
         </div>
         <div className="overview-card expense">
-          <div className="overview-label">本周支出</div>
+          <div className="overview-label">本CD支出</div>
           <div className="overview-value">{formatGold(overview?.week_expense_copper ?? 0)}</div>
           <div className="overview-foot">拍装备、药水与修理等</div>
         </div>
         <div className="overview-card net">
-          <div className="overview-label">本周净收益</div>
+          <div className="overview-label">本CD净收益</div>
           <div
             className={`overview-value ${
               (overview?.week_net_copper ?? 0) < 0 ? "negative" : ""

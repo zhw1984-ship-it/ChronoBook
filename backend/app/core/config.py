@@ -36,6 +36,16 @@ class Settings(BaseSettings):
     wechat_appid: str = "wxb653a9c23bf00738"
     wechat_appsecret: SecretStr = SecretStr("")
 
+    smtp_host: str = "smtp.qq.com"
+    smtp_port: int = 465
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    smtp_from: str = ""
+    smtp_from_name: str = "时光手帐"
+    smtp_use_ssl: bool = True
+    smtp_timeout_seconds: int = 10
+    forgot_password_cooldown_seconds: int = 60
+
     @property
     def uploads_dir(self) -> Path:
         return ROOT_DIR / "uploads"

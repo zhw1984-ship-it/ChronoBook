@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   achievementsApi,
@@ -7,6 +16,7 @@ import {
   categoriesApi,
   charactersApi,
   dashboardApi,
+  newsApi,
   raidInstancesApi,
   statsApi,
   transactionsApi,
@@ -19,6 +29,8 @@ import {
 import { ClassEmblem } from "../components/ClassEmblem";
 import { BatchTransactionForm } from "../components/BatchTransactionForm";
 import { MobileShell } from "../components/Shell";
+import { PosterModal } from "../components/PosterModal";
+import { RaidPosterDialog } from "../components/RaidPosterDialog";
 import { TransactionForm, type TransactionDraft } from "../components/TransactionForm";
 import {
   ConfirmDialog,
@@ -39,6 +51,7 @@ import type {
   DashboardOverview,
   DailyLedgerGroup,
   DailyLedgerGroupList,
+  NewsItem,
   PersonalStats,
   RaidInstance,
   RaidLedgerGroup,
@@ -47,6 +60,12 @@ import type {
   TrendPoint,
 } from "../types";
 import type { StatsFilterDraft } from "./MobileRaidPickerPage";
+import {
+  buildLedgerPosterData,
+  buildStatsPosterData,
+  formatPosterDateRange,
+  type PosterRemark,
+} from "../poster";
 import {
   FACTIONS,
   GAME_CLASSES,
@@ -79,8 +98,42 @@ export function MobileHomePage() {
   const [dailyGroups, setDailyGroups] = useState<DailyLedgerGroupList | null>(null);
   const [raidTab, setRaidTab] = useState<"all" | "cd">("all");
   const [dailyTab, setDailyTab] = useState<"all" | "cd">("all");
+  const [banners, setBanners] = useState<NewsItem[]>([]);
+  const [bannerIndex, setBannerIndex] = useState(0);
+  const [bannerDrag, setBannerDrag] = useState(0);
+  const [bannerDragging, setBannerDragging] = useState(false);
+  const bannerGestureRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    dragging: boolean;
+  } | null>(null);
+  const bannerDragRef = useRef(0);
+  const bannerClickLockRef = useRef(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    newsApi
+      .banners()
+      .then((data) => {
+        if (active) setBanners(data);
+      })
+      .catch(() => {
+        // 首页 Banner 加载失败时不影响账本主流程
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    setBannerIndex((current) => {
+      if (banners.length === 0) return 0;
+      return Math.min(current, banners.length - 1);
+    });
+  }, [banners.length]);
 
   useEffect(() => {
     dashboardApi
@@ -121,16 +174,199 @@ export function MobileHomePage() {
   const raidItems = raidGroups?.items ?? [];
   const dailyItems = dailyGroups?.items ?? [];
 
+  const handleBannerPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (banners.length <= 1) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    bannerGestureRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      dragging: false,
+    };
+    bannerDragRef.current = 0;
+    bannerClickLockRef.current = false;
+  };
+
+  const handleBannerPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const gesture = bannerGestureRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId || banners.length <= 1) return;
+    const dx = event.clientX - gesture.startX;
+    const dy = event.clientY - gesture.startY;
+    if (!gesture.dragging) {
+      if (Math.abs(dx) < 8 || Math.abs(dy) > Math.abs(dx)) return;
+      gesture.dragging = true;
+      setBannerDragging(true);
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    const atStart = bannerIndex === 0 && dx > 0;
+    const atEnd = bannerIndex === banners.length - 1 && dx < 0;
+    const offset = atStart || atEnd ? dx * 0.25 : dx;
+    bannerDragRef.current = offset;
+    setBannerDrag(offset);
+  };
+
+  const finishBannerDrag = () => {
+    const gesture = bannerGestureRef.current;
+    bannerGestureRef.current = null;
+    if (!gesture || gesture.dragging === false || banners.length <= 1) return;
+    bannerClickLockRef.current = true;
+    window.setTimeout(() => {
+      bannerClickLockRef.current = false;
+    }, 320);
+    const offset = bannerDragRef.current;
+    const threshold = 40;
+    if (offset <= -threshold && bannerIndex < banners.length - 1) {
+      setBannerIndex(bannerIndex + 1);
+    } else if (offset >= threshold && bannerIndex > 0) {
+      setBannerIndex(bannerIndex - 1);
+    }
+    bannerDragRef.current = 0;
+    setBannerDrag(0);
+    setBannerDragging(false);
+  };
+
+  const handleBannerPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const gesture = bannerGestureRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    finishBannerDrag();
+  };
+
+  const handleBannerClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (!bannerClickLockRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
   return (
     <MobileShell>
-      <div className="m-page-head">
-        <h1>我的时光手帐</h1>
-        <p>记录每一场团的荣耀与收获</p>
+      <div className="m-home-head">
+        <div className="m-page-head">
+          <h1>我的时光手帐</h1>
+          <p>记录每一场团的荣耀与收获</p>
+        </div>
+        <button
+          type="button"
+          className="m-home-char"
+          onClick={() => navigate("/m/characters")}
+        >
+          {overview?.default_character ? (
+            <>
+              <ClassEmblem className={overview.default_character.class_name} small />
+              <div className="m-home-char-meta">
+                <div className="m-home-char-name">{overview.default_character.name}</div>
+                <div className="m-home-char-sub">
+                  {overview.default_character.class_name} · {overview.default_character.server}
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="m-home-char-meta">
+              <div className="m-home-char-name">我的角色</div>
+              <div className="m-home-char-sub">点此管理角色 ›</div>
+            </div>
+          )}
+        </button>
       </div>
 
-      <div className="m-home-banner">
-        <img src={apiAssetUrl("home-banner.jpg")} alt="时光手帐" />
-      </div>
+      {banners.length > 0 && (
+        <section className="m-home-news">
+          <div className="m-home-news-stage">
+            <div
+              className="m-home-news-viewport"
+              onPointerDown={handleBannerPointerDown}
+              onPointerMove={handleBannerPointerMove}
+              onPointerUp={handleBannerPointerUp}
+              onPointerCancel={handleBannerPointerUp}
+              onClickCapture={handleBannerClickCapture}
+            >
+              <div
+                className="m-home-news-slider"
+                style={{
+                  transform: `translateX(calc(${-bannerIndex * 100}% + ${bannerDrag}px))`,
+                  transition: bannerDragging
+                    ? "none"
+                    : "transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1)",
+                }}
+              >
+                {banners.map((item) => {
+                  const content = (
+                    <>
+                      <div className="m-home-news-top">
+                        <span
+                          className={`m-home-news-kind ${
+                            item.kind === 1 ? "news" : "gold"
+                          }`}
+                        >
+                          {item.kind_name}
+                        </span>
+                        <span className="m-home-news-source">{item.source_name}</span>
+                      </div>
+                      <div className="m-home-news-title">{item.title}</div>
+                      {item.summary && (
+                        <div className="m-home-news-summary">{item.summary}</div>
+                      )}
+                    </>
+                  );
+                  return (
+                    <div key={item.id} className="m-home-news-slide">
+                      {item.kind === 1 && item.url ? (
+                        <a
+                          className="m-home-news-main"
+                          href={item.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          draggable={false}
+                        >
+                          {content}
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          className="m-home-news-main"
+                          onClick={() => navigate("/m/news")}
+                        >
+                          {content}
+                        </button>
+                      )}
+                      <div className="m-home-news-foot">
+                        <span className="m-home-news-date">
+                          {item.kind === 2
+                            ? "实时行情"
+                            : item.kind === 3
+                              ? "装备参考价"
+                              : item.published_at
+                                ? item.published_at.slice(0, 10)
+                                : "查看详情"}
+                        </span>
+                        <button
+                          type="button"
+                          className="m-home-news-all"
+                          onClick={() => navigate("/m/news")}
+                        >
+                          全部资讯 ›
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {banners.length > 1 && (
+                <div className="m-home-news-dots">
+                  {banners.map((item, index) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`m-home-news-dot ${index === bannerIndex ? "active" : ""}`}
+                      aria-label={`切换到第 ${index + 1} 条资讯`}
+                      onClick={() => setBannerIndex(index)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       <div className="m-overview-grid">
         <div className="m-overview-card income">
@@ -343,6 +579,9 @@ export function MobileRaidLedgerDetailPage() {
   const [totals, setTotals] = useState({ income: 0, expense: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [posterOpen, setPosterOpen] = useState(false);
+  const [posterDialogOpen, setPosterDialogOpen] = useState(false);
+  const [posterRemark, setPosterRemark] = useState<PosterRemark | undefined>(undefined);
 
   useEffect(() => {
     if (
@@ -417,6 +656,19 @@ export function MobileRaidLedgerDetailPage() {
     group?.character_name ?? (characterId === null ? "未指定角色" : "未知角色");
   const basePath = `/m/raid-ledger/${instanceParam}/${characterParam}`;
   const scopeQuery = scope === "cd" ? "?scope=cd" : "";
+  const posterData = useMemo(
+    () =>
+      buildLedgerPosterData({
+        eyebrow: "RAID LEDGER · 打团收支",
+        title: group?.raid_instance_name ?? "打团收支",
+        subtitle: `${characterLabel}${group ? ` · ${formatRaidDate(group.date)}` : ""}`,
+        income: totals.income,
+        expense: totals.expense,
+        items,
+        remark: posterRemark,
+      }),
+    [group, characterLabel, totals, items, posterRemark],
+  );
 
   return (
     <MobileShell title="流水明细" backTo="/m" showNav={false}>
@@ -454,13 +706,23 @@ export function MobileRaidLedgerDetailPage() {
         </div>
       </div>
 
-      <button
-        type="button"
-        className="btn btn-primary m-raid-add-btn"
-        onClick={() => navigate(`${basePath}/add${scopeQuery}`)}
-      >
-        ＋ 补一笔
-      </button>
+      <div className="m-raid-actions">
+        <button
+          type="button"
+          className="btn btn-primary m-raid-add-btn"
+          onClick={() => navigate(`${basePath}/add${scopeQuery}`)}
+        >
+          ＋ 补一笔
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost m-raid-add-btn poster-trigger-btn"
+          disabled={loading || items.length === 0}
+          onClick={() => setPosterDialogOpen(true)}
+        >
+          生成海报
+        </button>
+      </div>
 
       <section className="m-section">
         <div className="m-section-head">
@@ -505,6 +767,21 @@ export function MobileRaidLedgerDetailPage() {
           </div>
         )}
       </section>
+
+      <RaidPosterDialog
+        open={posterDialogOpen}
+        onClose={() => setPosterDialogOpen(false)}
+        onConfirm={(remark) => {
+          setPosterRemark(remark);
+          setPosterDialogOpen(false);
+          setPosterOpen(true);
+        }}
+      />
+      <PosterModal
+        open={posterOpen}
+        data={posterData}
+        onClose={() => setPosterOpen(false)}
+      />
     </MobileShell>
   );
 }
@@ -699,6 +976,7 @@ export function MobileDailyLedgerPage() {
   const [items, setItems] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [posterOpen, setPosterOpen] = useState(false);
 
   useEffect(() => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -744,6 +1022,18 @@ export function MobileDailyLedgerPage() {
 
   const income = group?.income_total_copper ?? 0;
   const expense = group?.expense_total_copper ?? 0;
+  const posterData = useMemo(
+    () =>
+      buildLedgerPosterData({
+        eyebrow: "DAILY LEDGER · 日常收支",
+        title: formatRaidDate(date),
+        subtitle: `${date} · 日常收支`,
+        income,
+        expense,
+        items,
+      }),
+    [date, income, expense, items],
+  );
 
   return (
     <MobileShell title="日常收支明细" backTo="/m" showNav={false}>
@@ -772,6 +1062,15 @@ export function MobileDailyLedgerPage() {
           </div>
         </div>
       </div>
+
+      <button
+        type="button"
+        className="btn btn-ghost m-raid-add-btn poster-trigger-btn"
+        disabled={loading || items.length === 0}
+        onClick={() => setPosterOpen(true)}
+      >
+        生成海报
+      </button>
 
       <section className="m-section">
         <div className="m-section-head">
@@ -815,6 +1114,12 @@ export function MobileDailyLedgerPage() {
           </div>
         )}
       </section>
+
+      <PosterModal
+        open={posterOpen}
+        data={posterData}
+        onClose={() => setPosterOpen(false)}
+      />
     </MobileShell>
   );
 }
@@ -1072,7 +1377,7 @@ export function MobileCharactersPage() {
   };
 
   return (
-    <MobileShell title="角色管理">
+    <MobileShell title="角色管理" backTo="/m" showNav={false}>
       <div className="m-section-head">
         <div>
           <h2>我的冒险角色</h2>
@@ -1345,7 +1650,7 @@ export function MobileStatsPage() {
   const location = useLocation();
   const statsDraft = (location.state as { statsDraft?: StatsFilterDraft } | null)?.statsDraft;
   const [range, setRange] = useState<RangeValue>(
-    () => statsDraft?.range ?? makeRangeValue("month"),
+    () => statsDraft?.range ?? makeRangeValue("week"),
   );
   const [characterId, setCharacterId] = useState(statsDraft?.characterId ?? "");
   const [instanceId] = useState(statsDraft?.instanceId ?? "");
@@ -1355,6 +1660,7 @@ export function MobileStatsPage() {
   const [stats, setStats] = useState<PersonalStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [posterOpen, setPosterOpen] = useState(false);
 
   useEffect(() => {
     Promise.all([charactersApi.list(), raidInstancesApi.list()])
@@ -1406,8 +1712,24 @@ export function MobileStatsPage() {
 
   const net = stats?.net_income_copper ?? 0;
   const selectedInstance = instances.find((item) => String(item.id) === instanceId);
+  const selectedCharacter = characters.find((item) => String(item.id) === characterId);
   const incomeBadgeCode = getCurrentAchievementCode(achievements, 1) ?? "income_novice";
   const expenseBadgeCode = getCurrentAchievementCode(achievements, 2) ?? "expense_rookie";
+  const rangeTitle = range.preset === "custom" ? "区间" : RANGE_PRESET_LABELS[range.preset];
+  const posterData = useMemo(() => {
+    if (!stats) return null;
+    const filters = [
+      selectedCharacter ? `角色：${selectedCharacter.name}` : "",
+      selectedInstance ? `副本：${selectedInstance.name}` : "",
+    ].filter(Boolean);
+    return buildStatsPosterData(stats, {
+      eyebrow: "STATS REPORT · 收支统计",
+      title: `${rangeTitle}收支报告`,
+      subtitle: `${formatPosterDateRange(stats.start_at, stats.end_at)} · 共 ${
+        stats.transaction_count
+      } 笔${filters.length > 0 ? ` · ${filters.join(" · ")}` : ""}`,
+    });
+  }, [stats, rangeTitle, selectedCharacter, selectedInstance]);
 
   return (
     <MobileShell title="统计">
@@ -1555,6 +1877,14 @@ export function MobileStatsPage() {
               </div>
             </div>
 
+            <button
+              type="button"
+              className="btn btn-ghost m-raid-add-btn poster-trigger-btn"
+              onClick={() => setPosterOpen(true)}
+            >
+              生成统计海报
+            </button>
+
             {stats.granularity === "week" && (
               <div className="m-granularity-note">时间跨度超过 62 天，趋势已按周聚合</div>
             )}
@@ -1642,6 +1972,58 @@ export function MobileStatsPage() {
                 </div>
               )}
             </div>
+
+            <div className="panel m-chart-card">
+              <div className="m-section-head">
+                <h3>购买装备分析</h3>
+                <span className="m-sub">
+                  共 {stats.item_trade_stats.purchased_count} 笔 · 合计{" "}
+                  {formatMoney(stats.item_trade_stats.purchased_total_copper)}
+                </span>
+              </div>
+              {stats.item_trade_stats.purchased_items.length === 0 ? (
+                <div className="chart-empty">当前范围内没有带物品名称的购买支出</div>
+              ) : (
+                <div className="m-rank-list">
+                  {stats.item_trade_stats.purchased_items.map((item) => (
+                    <div key={item.item_name} className="m-rank-row">
+                      <span>
+                        {item.item_name} ×{item.transaction_count}
+                      </span>
+                      <strong className="expense">
+                        {formatMoney(item.total_copper)}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="panel m-chart-card">
+              <div className="m-section-head">
+                <h3>出售装备分析</h3>
+                <span className="m-sub">
+                  共 {stats.item_trade_stats.sold_count} 笔 · 合计{" "}
+                  {formatMoney(stats.item_trade_stats.sold_total_copper)}
+                </span>
+              </div>
+              {stats.item_trade_stats.sold_items.length === 0 ? (
+                <div className="chart-empty">当前范围内没有带物品名称的出售收入</div>
+              ) : (
+                <div className="m-rank-list">
+                  {stats.item_trade_stats.sold_items.map((item) => (
+                    <div key={item.item_name} className="m-rank-row">
+                      <span>
+                        {item.item_name} ×{item.transaction_count}
+                      </span>
+                      <strong className="income">
+                        {formatMoney(item.total_copper)}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </>
         )
       ) : (
@@ -1651,6 +2033,12 @@ export function MobileStatsPage() {
           </div>
         )
       )}
+
+      <PosterModal
+        open={posterOpen}
+        data={posterData}
+        onClose={() => setPosterOpen(false)}
+      />
     </MobileShell>
   );
 }

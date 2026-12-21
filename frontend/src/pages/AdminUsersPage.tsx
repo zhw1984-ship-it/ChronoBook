@@ -18,8 +18,7 @@ import { formatDateTime } from "../utils";
 
 type ConfirmAction =
   | { kind: "role"; user: AdminUserDetail; role: number }
-  | { kind: "enable"; user: AdminUserDetail }
-  | { kind: "reset"; user: AdminUserDetail };
+  | { kind: "enable"; user: AdminUserDetail };
 
 export function AdminUsersPage() {
   const { user: currentUser } = useAuth();
@@ -51,8 +50,16 @@ export function AdminUsersPage() {
   const [disableError, setDisableError] = useState("");
   const [disableLoading, setDisableLoading] = useState(false);
 
+  const [resetTarget, setResetTarget] = useState<{
+    id: number;
+    username: string;
+  } | null>(null);
+  const [resetPasswordInput, setResetPasswordInput] = useState("");
+  const [resetError, setResetError] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
+
   const [tempPassword, setTempPassword] = useState<{
-    user: AdminUserDetail;
+    username: string;
     password: string;
   } | null>(null);
 
@@ -163,19 +170,52 @@ export function AdminUsersPage() {
         setDetail(updated);
         showToast("账号已启用", "success");
         refresh();
-      } else {
-        const result = await adminApi.resetPassword(confirmAction.user.id);
-        setTempPassword({
-          user: confirmAction.user,
-          password: result.temporary_password,
-        });
-        refresh();
       }
       setConfirmAction(null);
     } catch (error) {
       showToast(error instanceof ApiError ? error.message : "操作失败，请稍后重试", "error");
     } finally {
       setConfirmLoading(false);
+    }
+  };
+
+  const openResetModal = (target: { id: number; username: string }) => {
+    setResetTarget(target);
+    setResetPasswordInput("");
+    setResetError("");
+  };
+
+  const handleResetPassword = async () => {
+    if (!resetTarget) return;
+    const customPassword = resetPasswordInput.trim();
+    if (customPassword) {
+      if (
+        customPassword.length < 8 ||
+        customPassword.length > 20 ||
+        !/[A-Za-z]/.test(customPassword) ||
+        !/\d/.test(customPassword)
+      ) {
+        setResetError("新密码须为 8 至 20 位，且同时包含字母和数字");
+        return;
+      }
+    }
+    setResetLoading(true);
+    setResetError("");
+    try {
+      const result = await adminApi.resetPassword(
+        resetTarget.id,
+        customPassword || undefined,
+      );
+      setTempPassword({
+        username: resetTarget.username,
+        password: result.temporary_password,
+      });
+      setResetTarget(null);
+      refresh();
+    } catch (error) {
+      setResetError(error instanceof ApiError ? error.message : "重置失败，请稍后重试");
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -221,28 +261,15 @@ export function AdminUsersPage() {
         danger: confirmAction.role === 1,
       };
     }
-    if (confirmAction.kind === "enable") {
-      return {
-        title: "启用账号",
-        message: (
-          <>
-            确定重新启用账号 <strong>{confirmAction.user.username}</strong> 吗？启用后该用户可重新登录。
-          </>
-        ),
-        confirmLabel: "确认启用",
-        danger: false,
-      };
-    }
     return {
-      title: "重置用户密码",
+      title: "启用账号",
       message: (
         <>
-          确定重置 <strong>{confirmAction.user.username}</strong> 的密码吗？系统将生成一次性临时密码，
-          该用户现有全部会话会立即失效，下次登录后应先修改密码。
+          确定重新启用账号 <strong>{confirmAction.user.username}</strong> 吗？启用后该用户可重新登录。
         </>
       ),
-      confirmLabel: "确认重置",
-      danger: true,
+      confirmLabel: "确认启用",
+      danger: false,
     };
   })();
 
@@ -439,13 +466,30 @@ export function AdminUsersPage() {
                         </td>
                         <td className="mono">{formatDateTime(item.created_at)}</td>
                         <td>
-                          <button
-                            type="button"
-                            className="link-action"
-                            onClick={() => setSelectedId(item.id)}
-                          >
-                            查看与配置
-                          </button>
+                          <div className="row-actions">
+                            <button
+                              type="button"
+                              className="link-action"
+                              onClick={() => setSelectedId(item.id)}
+                            >
+                              查看与配置
+                            </button>
+                            <button
+                              type="button"
+                              className="link-action danger"
+                              disabled={item.id === currentUser?.id}
+                              title={
+                                item.id === currentUser?.id
+                                  ? "请前往个人资料修改自己的密码"
+                                  : ""
+                              }
+                              onClick={() =>
+                                openResetModal({ id: item.id, username: item.username })
+                              }
+                            >
+                              重置密码
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -727,7 +771,9 @@ export function AdminUsersPage() {
                   className="btn btn-ghost btn-sm"
                   disabled={isSelf}
                   title={isSelf ? "请前往个人资料修改自己的密码" : ""}
-                  onClick={() => setConfirmAction({ kind: "reset", user: detail })}
+                  onClick={() =>
+                    openResetModal({ id: detail.id, username: detail.username })
+                  }
                 >
                   重置密码
                 </button>
@@ -797,16 +843,63 @@ export function AdminUsersPage() {
       </Modal>
 
       <Modal
+        open={resetTarget !== null}
+        title="重置用户密码"
+        width={460}
+        onClose={() => setResetTarget(null)}
+      >
+        {resetTarget && (
+          <div className="form-stack">
+            <div className="confirm-message" style={{ marginBottom: 0 }}>
+              确定重置用户 <strong>{resetTarget.username}</strong> 的密码吗？重置后该用户现有全部会话会立即失效，
+              下次登录后将提示先修改密码。
+            </div>
+            <label className="field">
+              <span>新密码（选填）</span>
+              <input
+                className="input"
+                value={resetPasswordInput}
+                onChange={(event) => setResetPasswordInput(event.target.value)}
+                maxLength={20}
+                placeholder="留空则自动生成 12 位随机临时密码"
+                autoComplete="new-password"
+                autoFocus
+              />
+              <span className="field-hint">如需指定新密码，须为 8 至 20 位，且同时包含字母和数字</span>
+            </label>
+            {resetError && <div className="form-error">{resetError}</div>}
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => setResetTarget(null)}
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={resetLoading}
+                onClick={() => void handleResetPassword()}
+              >
+                {resetLoading ? "处理中…" : "确认重置"}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
         open={tempPassword !== null}
-        title="临时密码已生成"
+        title="密码已重置"
         width={460}
         onClose={() => setTempPassword(null)}
       >
         {tempPassword && (
           <div className="form-stack">
             <div className="confirm-message" style={{ marginBottom: 0 }}>
-              用户 <strong>{tempPassword.user.username}</strong> 的密码已重置，现有会话已全部撤销。
-              请将以下一次性临时密码安全告知用户，关闭弹窗后不再显示。
+              用户 <strong>{tempPassword.username}</strong> 的密码已重置，现有会话已全部撤销。
+              请将以下新密码安全告知用户，关闭弹窗后不再显示。
             </div>
             <div className="temp-password-box">
               <code>{tempPassword.password}</code>
@@ -816,7 +909,7 @@ export function AdminUsersPage() {
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(tempPassword.password);
-                    showToast("临时密码已复制", "success");
+                    showToast("新密码已复制", "success");
                   } catch {
                     showToast("复制失败，请手动选择复制", "error");
                   }
@@ -826,7 +919,7 @@ export function AdminUsersPage() {
               </button>
             </div>
             <div className="admin-self-hint">
-              用户使用该临时密码登录后会被提示先修改密码。请勿通过不安全渠道长期保存此密码。
+              用户使用该新密码登录后会被提示先修改密码。请勿通过不安全渠道长期保存此密码。
             </div>
             <div className="modal-actions">
               <button

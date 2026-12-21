@@ -375,6 +375,40 @@ def test_admin_role_status_reset_and_audit(client: TestClient) -> None:
         other_client.close()
 
 
+def test_admin_reset_password_with_custom_password(client: TestClient) -> None:
+    admin = _register(client)
+    _promote_to_admin(admin["id"])
+    with TestClient(app) as target_client:
+        target = _register(target_client)
+        target_id = target["id"]
+        target_username = target["username"]
+
+        weak = client.post(
+            f"/api/v1/admin/users/{target_id}/reset-password",
+            json={"new_password": "12345678"},
+        )
+        assert weak.status_code == 422
+
+        custom = client.post(
+            f"/api/v1/admin/users/{target_id}/reset-password",
+            json={"new_password": "CustomPass123"},
+        )
+        assert custom.status_code == 200
+        assert custom.json()["temporary_password"] == "CustomPass123"
+        assert custom.json()["must_change_password"] == 1
+        assert target_client.get("/api/v1/auth/me").status_code == 401
+        old_login = target_client.post(
+            "/api/v1/auth/login",
+            json={"account": target_username, "password": PASSWORD},
+        )
+        assert old_login.status_code == 401
+        new_login = target_client.post(
+            "/api/v1/auth/login",
+            json={"account": target_username, "password": "CustomPass123"},
+        )
+        assert new_login.status_code == 200
+
+
 def test_admin_system_category_maintenance(client: TestClient) -> None:
     admin = _register(client)
     _promote_to_admin(admin["id"])

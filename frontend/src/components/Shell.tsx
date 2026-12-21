@@ -10,6 +10,7 @@ const DESKTOP_NAV = [
   { to: "/characters", label: "角色" },
   { to: "/categories", label: "分类" },
   { to: "/stats", label: "统计" },
+  { to: "/news", label: "资讯" },
   { to: "/import", label: "插件同步" },
   { to: "/achievements", label: "成就" },
 ];
@@ -155,7 +156,7 @@ export function DesktopShell({ children }: { children: ReactNode }) {
 
 const MOBILE_NAV = [
   { to: "/m", label: "账本", icon: "book" as const, end: true },
-  { to: "/m/characters", label: "角色", icon: "users" as const },
+  { to: "/m/news", label: "资讯", icon: "news" as const },
   { to: "/m/new", label: "记一笔", icon: "plus" as const, primary: true },
   { to: "/m/stats", label: "统计", icon: "chart" as const },
   { to: "/m/me", label: "我的", icon: "user" as const },

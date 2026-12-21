@@ -47,7 +47,8 @@ def _sum(
 
 def get_overview(db: Session, user: User) -> DashboardOverviewResponse:
     now = utc_now()
-    week_start = (now - timedelta(days=now.weekday())).replace(
+    days_since_thursday = (now.weekday() - 3) % 7
+    week_start = (now - timedelta(days=days_since_thursday)).replace(
         hour=0, minute=0, second=0, microsecond=0
     )
     week_end_exclusive = week_start + timedelta(days=7)

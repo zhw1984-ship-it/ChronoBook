@@ -7,7 +7,7 @@ USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_]{4,20}$")
 NICKNAME_PATTERN = re.compile(r"^[\u4e00-\u9fffA-Za-z0-9_]{2,20}$")
 
 
-def _validate_password_strength(password: str) -> str:
+def validate_password_strength(password: str) -> str:
     if not (8 <= len(password) <= 20):
         raise ValueError("密码须为 8 至 20 位，且同时包含字母和数字")
     if not re.search(r"[A-Za-z]", password) or not re.search(r"\d", password):
@@ -41,7 +41,7 @@ class RegisterRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def validate_password(cls, value: str) -> str:
-        return _validate_password_strength(value)
+        return validate_password_strength(value)
 
     @model_validator(mode="after")
     def validate_register(self) -> "RegisterRequest":
@@ -98,7 +98,7 @@ class ChangePasswordRequest(BaseModel):
     @field_validator("new_password")
     @classmethod
     def validate_new_password(cls, value: str) -> str:
-        return _validate_password_strength(value)
+        return validate_password_strength(value)
 
     @model_validator(mode="after")
     def validate_change_password(self) -> "ChangePasswordRequest":
@@ -107,6 +107,18 @@ class ChangePasswordRequest(BaseModel):
         if self.new_password == self.old_password:
             raise ValueError("新密码不能与原密码相同")
         return self
+
+
+class ForgotPasswordRequest(BaseModel):
+    account: str = Field(min_length=1, max_length=128)
+
+    @field_validator("account")
+    @classmethod
+    def normalize_account(cls, value: str) -> str:
+        normalized = value.strip().lower()
+        if not normalized:
+            raise ValueError("请输入用户名或邮箱")
+        return normalized
 
 
 class UserResponse(BaseModel):

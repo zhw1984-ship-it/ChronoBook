@@ -10,6 +10,8 @@ from app.schemas.stats import (
     CategoryBreakdownItem,
     CharacterRankingItem,
     ExpenseCategoryShareItem,
+    ItemTradeStatItem,
+    ItemTradeStats,
     PersonalStatsResponse,
     RaidInstanceRankingItem,
     TrendPoint,
@@ -352,6 +354,65 @@ def _build_raid_instance_ranking(
     return items
 
 
+def _build_item_trade_stats(db: Session, conditions: list) -> ItemTradeStats:
+    rows = db.execute(
+        select(
+            LedgerTransaction.item_name,
+            LedgerTransaction.type,
+            func.count(LedgerTransaction.id),
+            func.coalesce(func.sum(LedgerTransaction.amount_copper), 0),
+        )
+        .where(
+            *conditions,
+            LedgerTransaction.item_name.is_not(None),
+            LedgerTransaction.item_name != "",
+        )
+        .group_by(LedgerTransaction.item_name, LedgerTransaction.type)
+    ).all()
+
+    purchased: list[ItemTradeStatItem] = []
+    sold: list[ItemTradeStatItem] = []
+    purchased_total = 0
+    purchased_count = 0
+    sold_total = 0
+    sold_count = 0
+
+    for item_name, tx_type, count, total in rows:
+        amount = int(total or 0)
+        tx_count = int(count or 0)
+        if tx_count <= 0:
+            continue
+        stat = ItemTradeStatItem(
+            item_name=str(item_name),
+            transaction_count=tx_count,
+            total_copper=amount,
+            avg_copper=amount // tx_count,
+        )
+        if int(tx_type) == 2:
+            purchased.append(stat)
+            purchased_total += amount
+            purchased_count += tx_count
+        elif int(tx_type) == 1:
+            sold.append(stat)
+            sold_total += amount
+            sold_count += tx_count
+
+    purchased.sort(key=lambda item: (-item.total_copper, item.item_name))
+    sold.sort(key=lambda item: (-item.total_copper, item.item_name))
+
+    return ItemTradeStats(
+        purchased_total_copper=purchased_total,
+        purchased_count=purchased_count,
+        purchased_unique_count=len(purchased),
+        sold_total_copper=sold_total,
+        sold_count=sold_count,
+        sold_unique_count=len(sold),
+        net_copper=sold_total - purchased_total,
+        purchased_items=purchased[:15],
+        sold_items=sold[:15],
+    )
+
+
 def get_personal_stats(
     db: Session,
     user: User,
@@ -401,4 +462,5 @@ def get_personal_stats(
         category_breakdown=_build_category_breakdown(db, conditions),
         character_ranking=_build_character_ranking(db, conditions),
         raid_instance_ranking=_build_raid_instance_ranking(db, conditions),
+        item_trade_stats=_build_item_trade_stats(db, conditions),
     )

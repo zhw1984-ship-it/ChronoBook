@@ -5,8 +5,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from app.core.database import SessionLocal
+from app.core.mail import MailSendError
 from app.core.security import utc_now
 from app.models import User, UserSession
+from app.services import auth_service
 
 PASSWORD = "Passw0rd123"
 
@@ -245,6 +247,83 @@ def test_change_password(client: TestClient) -> None:
         json={"account": username, "password": "NewPassw0rd456"},
     )
     assert new_login.status_code == 200
+
+
+def test_forgot_password_resets_and_sends_email(client: TestClient, monkeypatch) -> None:
+    sent: list[tuple[str, str, str]] = []
+
+    def fake_send(to_email: str, username: str, new_password: str) -> None:
+        sent.append((to_email, username, new_password))
+
+    monkeypatch.setattr(auth_service, "send_password_reset_email", fake_send)
+    username, email, body = _register(client)
+    user_id = body["user"]["id"]
+    client.post("/api/v1/auth/logout")
+
+    try:
+        response = client.post(
+            "/api/v1/auth/forgot-password",
+            json={"account": email.upper()},
+        )
+        assert response.status_code == 200
+        assert len(sent) == 1
+        assert sent[0][0] == email
+        new_password = sent[0][2]
+        assert len(new_password) == 12
+        assert any(char.isdigit() for char in new_password)
+        assert any(char.isalpha() for char in new_password)
+
+        old_login = client.post(
+            "/api/v1/auth/login",
+            json={"account": username, "password": PASSWORD},
+        )
+        assert old_login.status_code == 401
+        new_login = client.post(
+            "/api/v1/auth/login",
+            json={"account": username, "password": new_password},
+        )
+        assert new_login.status_code == 200
+        assert new_login.json()["user"]["must_change_password"] == 1
+
+        too_frequent = client.post(
+            "/api/v1/auth/forgot-password",
+            json={"account": username},
+        )
+        assert too_frequent.status_code == 429
+    finally:
+        auth_service._forgot_password_last_sent.pop(user_id, None)
+
+
+def test_forgot_password_unknown_account_and_mail_failure(
+    client: TestClient,
+    monkeypatch,
+) -> None:
+    missing = client.post(
+        "/api/v1/auth/forgot-password",
+        json={"account": "not_exists_user"},
+    )
+    assert missing.status_code == 404
+
+    def fail_send(to_email: str, username: str, new_password: str) -> None:
+        raise MailSendError("smtp unavailable")
+
+    monkeypatch.setattr(auth_service, "send_password_reset_email", fail_send)
+    username, email, body = _register(client)
+    user_id = body["user"]["id"]
+    client.post("/api/v1/auth/logout")
+    try:
+        failed = client.post(
+            "/api/v1/auth/forgot-password",
+            json={"account": email},
+        )
+        assert failed.status_code == 502
+        login = client.post(
+            "/api/v1/auth/login",
+            json={"account": username, "password": PASSWORD},
+        )
+        assert login.status_code == 200
+    finally:
+        auth_service._forgot_password_last_sent.pop(user_id, None)
 
 
 def test_protected_endpoint_requires_login(client: TestClient) -> None:

@@ -13,6 +13,7 @@ from app.schemas.category import (
 from app.schemas.admin import (
     AdminLedgerDetailResponse,
     AdminLedgerUserListResponse,
+    AdminResetPasswordRequest,
     AdminResetPasswordResponse,
     AdminRoleUpdateRequest,
     AdminStatusUpdateRequest,
@@ -118,12 +119,14 @@ def reset_user_password(
     admin: AdminUser,
     db: DbSession,
     request: Request,
+    payload: AdminResetPasswordRequest | None = None,
 ) -> AdminResetPasswordResponse:
     return admin_service.reset_user_password(
         db,
         admin,
         user_id,
         ip=_client_ip(request),
+        new_password=payload.new_password if payload else None,
     )
 
 

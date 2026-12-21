@@ -222,11 +222,8 @@ export function rangeToQuery(range: RangeValue): { start_at?: string; end_at?: s
   let start: Date;
   let end: Date;
   if (range.preset === "week") {
-    const day = now.getDay() === 0 ? 7 : now.getDay();
-    start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day + 1, 0, 0, 0);
-    end = new Date(start);
-    end.setDate(start.getDate() + 6);
-    end.setHours(23, 59, 59, 999);
+    const cdRange = getCurrentCdRange();
+    return { start_at: cdRange.start_at, end_at: cdRange.end_at };
   } else if (range.preset === "month") {
     start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0);
     end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
@@ -253,7 +250,7 @@ export function defaultStatsRange(): RangeValue {
 }
 
 export const RANGE_PRESET_LABELS: Record<RangePreset, string> = {
-  week: "本周",
+  week: "本CD",
   month: "本月",
   last_month: "上月",
   last30: "近 30 天",

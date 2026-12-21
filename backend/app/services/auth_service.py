@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import math
+import time
 from datetime import datetime, timedelta
 from urllib.error import URLError
 from urllib.parse import urlencode
@@ -15,8 +16,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.mail import MailConfigError, MailSendError, send_password_reset_email
 from app.core.security import (
     generate_session_token,
+    generate_temporary_password,
     hash_password,
     hash_session_token,
     utc_now,
@@ -25,6 +28,7 @@ from app.core.security import (
 from app.models import User, UserSession
 from app.schemas.auth import (
     ChangePasswordRequest,
+    ForgotPasswordRequest,
     LoginRequest,
     ProfileUpdateRequest,
     RegisterRequest,
@@ -438,3 +442,65 @@ def change_password(
         revoke_conditions.append(UserSession.token_hash != hash_session_token(current_token))
     db.execute(update(UserSession).where(*revoke_conditions).values(revoked_at=utc_now()))
     db.commit()
+
+
+_forgot_password_last_sent: dict[int, float] = {}
+
+
+def reset_password_by_email(db: Session, payload: ForgotPasswordRequest) -> None:
+    settings = get_settings()
+    account = payload.account.strip().lower()
+    user = db.execute(
+        select(User).where(or_(User.username == account, User.email == account)).with_for_update()
+    ).scalar_one_or_none()
+    if user is None or user.deleted_at is not None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="未找到该账号，请检查用户名或邮箱",
+        )
+    if user.status != 1:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="账号已被禁用，请联系管理员处理",
+        )
+
+    cooldown = settings.forgot_password_cooldown_seconds
+    last_sent = _forgot_password_last_sent.get(user.id)
+    if last_sent is not None and cooldown > 0:
+        elapsed = time.monotonic() - last_sent
+        if elapsed < cooldown:
+            remaining = max(1, math.ceil(cooldown - elapsed))
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"操作过于频繁，请在 {remaining} 秒后重试",
+            )
+
+    new_password = generate_temporary_password()
+    user.password_hash = hash_password(new_password)
+    user.must_change_password = 1
+    user.failed_login_count = 0
+    user.locked_until = None
+    db.execute(
+        update(UserSession)
+        .where(
+            UserSession.user_id == user.id,
+            UserSession.revoked_at.is_(None),
+        )
+        .values(revoked_at=utc_now())
+    )
+    try:
+        send_password_reset_email(user.email, user.nickname or user.username, new_password)
+    except MailConfigError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="邮件服务尚未配置，请联系管理员重置密码",
+        ) from exc
+    except MailSendError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="重置邮件发送失败，请稍后重试或联系管理员重置密码",
+        ) from exc
+    db.commit()
+    _forgot_password_last_sent[user.id] = time.monotonic()

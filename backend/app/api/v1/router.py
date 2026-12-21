@@ -8,6 +8,7 @@ from app.api.v1 import (
     characters,
     dashboard,
     health,
+    news,
     plugin_imports,
     raid_instances,
     stats,
@@ -25,4 +26,5 @@ api_router.include_router(dashboard.router)
 api_router.include_router(stats.router)
 api_router.include_router(raid_instances.router)
 api_router.include_router(achievements.router)
+api_router.include_router(news.router)
 api_router.include_router(admin.router)

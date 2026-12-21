@@ -7,6 +7,7 @@ export type IconName =
   | "book"
   | "plus"
   | "users"
+  | "news"
   | "chart"
   | "user"
   | "folder"

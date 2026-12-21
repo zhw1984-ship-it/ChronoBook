@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Text, View } from "@tarojs/components";
 import Taro, { useDidShow, useRouter } from "@tarojs/taro";
 import { ApiError, apiAssetUrl, transactionsApi } from "../../api";
 import { RequireAuth, useToast } from "../../auth";
+import { PosterModal } from "../../components/PosterModal";
+import { RaidPosterDialog } from "../../components/RaidPosterDialog";
 import { MobileShell } from "../../components/Shell";
+import { buildLedgerPosterData, type PosterRemark } from "../../poster";
 import { EmptyState, LoadingBlock, RemoteImage } from "../../components/ui";
 import type { RaidLedgerGroup, Transaction } from "../../types";
 import {
@@ -29,6 +32,9 @@ function LedgerDetailContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshTick, setRefreshTick] = useState(0);
+  const [posterOpen, setPosterOpen] = useState(false);
+  const [posterDialogOpen, setPosterDialogOpen] = useState(false);
+  const [posterRemark, setPosterRemark] = useState<PosterRemark | undefined>(undefined);
 
   useDidShow(() => {
     setRefreshTick((value) => value + 1);
@@ -106,6 +112,19 @@ function LedgerDetailContent() {
   const characterLabel =
     group?.character_name ?? (characterId === null ? "未指定角色" : "未知角色");
   const scopeQuery = scope === "cd" ? "&scope=cd" : "";
+  const posterData = useMemo(
+    () =>
+      buildLedgerPosterData({
+        eyebrow: "RAID LEDGER · 打团收支",
+        title: group?.raid_instance_name ?? "打团收支",
+        subtitle: `${characterLabel}${group ? ` · ${formatRaidDate(group.date)}` : ""}`,
+        income: totals.income,
+        expense: totals.expense,
+        items,
+        remark: posterRemark,
+      }),
+    [group, characterLabel, totals, items, posterRemark],
+  );
 
   return (
     <MobileShell showNav={false}>
@@ -143,16 +162,25 @@ function LedgerDetailContent() {
         </View>
       </View>
 
-      <Button
-        className="btn btn-primary m-raid-add-btn"
-        onClick={() =>
-          void Taro.navigateTo({
-            url: `/pages/ledger-add/index?id=${instanceParam}&character_id=${characterParam}${scopeQuery}`,
-          })
-        }
-      >
-        ＋ 补一笔
-      </Button>
+      <View className="m-raid-actions">
+        <Button
+          className="btn btn-primary m-raid-add-btn"
+          onClick={() =>
+            void Taro.navigateTo({
+              url: `/pages/ledger-add/index?id=${instanceParam}&character_id=${characterParam}${scopeQuery}`,
+            })
+          }
+        >
+          ＋ 补一笔
+        </Button>
+        <Button
+          className="btn btn-ghost m-raid-add-btn poster-trigger-btn"
+          disabled={loading || items.length === 0}
+          onClick={() => setPosterDialogOpen(true)}
+        >
+          生成海报
+        </Button>
+      </View>
 
       <View className="m-section">
         <View className="m-section-head">
@@ -196,6 +224,21 @@ function LedgerDetailContent() {
           </View>
         )}
       </View>
+
+      <RaidPosterDialog
+        open={posterDialogOpen}
+        onClose={() => setPosterDialogOpen(false)}
+        onConfirm={(remark) => {
+          setPosterRemark(remark);
+          setPosterDialogOpen(false);
+          setPosterOpen(true);
+        }}
+      />
+      <PosterModal
+        open={posterOpen}
+        data={posterData}
+        onClose={() => setPosterOpen(false)}
+      />
     </MobileShell>
   );
 }

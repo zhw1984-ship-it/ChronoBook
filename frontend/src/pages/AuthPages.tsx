@@ -170,11 +170,99 @@ export function LoginPage() {
             </button>
           </div>
         </label>
+        <div className="auth-inline-links">
+          <Link to={mobile ? "/m/forgot-password" : "/forgot-password"}>忘记密码？</Link>
+        </div>
         {error && <div className="form-error">{error}</div>}
         <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
           {submitting ? "正在进入…" : "登录"}
         </button>
       </form>
+    </AuthFrame>
+  );
+}
+
+export function ForgotPasswordPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const mobile = isMobilePath(location.pathname);
+  const { user, loading } = useAuth();
+  const [account, setAccount] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  if (!loading && user) {
+    return <Navigate to={mobile ? "/m" : "/"} replace />;
+  }
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    if (!account.trim()) {
+      setError("请输入用户名或邮箱");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const result = await authApi.forgotPassword(account.trim());
+      setMessage(result.message);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "重置失败，请稍后重试");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <AuthFrame
+      mobile={mobile}
+      title="找回登录密码"
+      subtitle="输入用户名或邮箱，系统将重置密码并发送至你的注册邮箱"
+      footer={
+        <>
+          想起密码了？
+          <Link to={mobile ? "/m/login" : "/login"}>返回登录</Link>
+        </>
+      }
+    >
+      {message ? (
+        <div className="form-stack">
+          <div className="notice-banner auth-notice">{message}</div>
+          <div className="field-hint">
+            如果没有收到邮件，请检查垃圾邮件箱；仍无法登录可联系管理员重置密码。
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary btn-block"
+            onClick={() => navigate(mobile ? "/m/login" : "/login")}
+          >
+            返回登录
+          </button>
+        </div>
+      ) : (
+        <form className="form-stack" onSubmit={handleSubmit}>
+          <label className="field">
+            <span>用户名或邮箱</span>
+            <input
+              className="input"
+              value={account}
+              onChange={(event) => setAccount(event.target.value)}
+              placeholder="请输入注册时使用的用户名或邮箱"
+              autoComplete="username"
+              autoFocus
+            />
+          </label>
+          <div className="field-hint">
+            提交后系统会立即重置你的密码，并将新密码发送至注册邮箱，原密码与已登录会话将失效。
+          </div>
+          {error && <div className="form-error">{error}</div>}
+          <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+            {submitting ? "正在发送…" : "重置密码并发送邮件"}
+          </button>
+        </form>
+      )}
     </AuthFrame>
   );
 }

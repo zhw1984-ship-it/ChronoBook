@@ -1,13 +1,11 @@
 import math
-import secrets
-import string
 from datetime import UTC, datetime
 
 from fastapi import HTTPException, status
 from sqlalchemy import case, func, or_, select, update
 from sqlalchemy.orm import Session
 
-from app.core.security import hash_password, utc_now
+from app.core.security import generate_temporary_password, hash_password, utc_now
 from app.models import (
     AdminAuditLog,
     Category,
@@ -558,24 +556,12 @@ def update_user_status(
     return _get_user_detail(db, target)
 
 
-def _generate_temporary_password(length: int = 12) -> str:
-    alphabet = string.ascii_letters + string.digits
-    required = [
-        secrets.choice(string.ascii_uppercase),
-        secrets.choice(string.ascii_lowercase),
-        secrets.choice(string.digits),
-    ]
-    remaining = [secrets.choice(alphabet) for _ in range(length - len(required))]
-    chars = required + remaining
-    secrets.SystemRandom().shuffle(chars)
-    return "".join(chars)
-
-
 def reset_user_password(
     db: Session,
     admin: User,
     user_id: int,
     ip: str | None = None,
+    new_password: str | None = None,
 ) -> AdminResetPasswordResponse:
     target = _get_target_user(db, user_id, for_update=True)
     if target.id == admin.id:
@@ -583,8 +569,14 @@ def reset_user_password(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="请在个人资料中修改自己的密码",
         )
-    temporary_password = _generate_temporary_password()
-    target.password_hash = hash_password(temporary_password)
+    custom_password = (new_password or "").strip()
+    password = custom_password or generate_temporary_password()
+    if custom_password and custom_password.lower() == target.username.lower():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="新密码不能与用户名相同",
+        )
+    target.password_hash = hash_password(password)
     target.must_change_password = 1
     target.failed_login_count = 0
     target.locked_until = None
@@ -601,13 +593,13 @@ def reset_user_password(
         admin.id,
         "admin.user.reset_password",
         target.id,
-        {"must_change_password": True},
+        {"must_change_password": True, "custom_password": bool(custom_password)},
         ip,
     )
     db.commit()
     return AdminResetPasswordResponse(
-        message="密码已重置，请将临时密码安全告知用户，关闭弹窗后不再显示",
-        temporary_password=temporary_password,
+        message="密码已重置，请将新密码安全告知用户，关闭弹窗后不再显示",
+        temporary_password=password,
         must_change_password=1,
     )
 

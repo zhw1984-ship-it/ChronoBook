@@ -47,6 +47,25 @@ class RaidInstanceRankingItem(BaseModel):
     transaction_count: int
 
 
+class ItemTradeStatItem(BaseModel):
+    item_name: str
+    transaction_count: int
+    total_copper: int
+    avg_copper: int
+
+
+class ItemTradeStats(BaseModel):
+    purchased_total_copper: int
+    purchased_count: int
+    purchased_unique_count: int
+    sold_total_copper: int
+    sold_count: int
+    sold_unique_count: int
+    net_copper: int
+    purchased_items: list[ItemTradeStatItem]
+    sold_items: list[ItemTradeStatItem]
+
+
 class PersonalStatsResponse(BaseModel):
     start_at: datetime
     end_at: datetime
@@ -61,3 +80,4 @@ class PersonalStatsResponse(BaseModel):
     category_breakdown: list[CategoryBreakdownItem]
     character_ranking: list[CharacterRankingItem]
     raid_instance_ranking: list[RaidInstanceRankingItem]
+    item_trade_stats: ItemTradeStats

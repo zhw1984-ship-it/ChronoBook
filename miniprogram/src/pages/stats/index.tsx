@@ -13,8 +13,10 @@ import {
   AchievementBadge,
   getCurrentAchievementCode,
 } from "../../components/AchievementBadge";
+import { PosterModal } from "../../components/PosterModal";
 import { MobileShell } from "../../components/Shell";
 import { EmptyState, LoadingBlock, MobileSelect } from "../../components/ui";
+import { buildStatsPosterData, formatPosterDateRange } from "../../poster";
 import { consumePickedStatsDraft, setRaidPickerState } from "../../store";
 import type {
   AchievementSummary,
@@ -85,7 +87,7 @@ function TrendChart({ trend }: { trend: TrendPoint[] }) {
 }
 
 function StatsContent() {
-  const [range, setRange] = useState<RangeValue>(() => makeRangeValue("month"));
+  const [range, setRange] = useState<RangeValue>(() => makeRangeValue("week"));
   const [characterId, setCharacterId] = useState("");
   const [instanceId, setInstanceId] = useState("");
   const [characters, setCharacters] = useState<Character[]>([]);
@@ -94,6 +96,7 @@ function StatsContent() {
   const [stats, setStats] = useState<PersonalStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [posterOpen, setPosterOpen] = useState(false);
 
   useEffect(() => {
     Promise.all([charactersApi.list(), raidInstancesApi.list()])
@@ -154,6 +157,22 @@ function StatsContent() {
 
   const net = stats?.net_income_copper ?? 0;
   const selectedInstance = instances.find((item) => String(item.id) === instanceId);
+  const selectedCharacter = characters.find((item) => String(item.id) === characterId);
+  const rangeTitle = range.preset === "custom" ? "区间" : RANGE_PRESET_LABELS[range.preset];
+  const posterData = useMemo(() => {
+    if (!stats) return null;
+    const filters = [
+      selectedCharacter ? `角色：${selectedCharacter.name}` : "",
+      selectedInstance ? `副本：${selectedInstance.name}` : "",
+    ].filter(Boolean);
+    return buildStatsPosterData(stats, {
+      eyebrow: "STATS REPORT · 收支统计",
+      title: `${rangeTitle}收支报告`,
+      subtitle: `${formatPosterDateRange(stats.start_at, stats.end_at)} · 共 ${
+        stats.transaction_count
+      } 笔${filters.length > 0 ? ` · ${filters.join(" · ")}` : ""}`,
+    });
+  }, [stats, rangeTitle, selectedCharacter, selectedInstance]);
   const today = new Date();
   const todayText = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(
     today.getDate(),
@@ -309,6 +328,13 @@ function StatsContent() {
               </View>
             </View>
 
+            <Button
+              className="btn btn-ghost m-raid-add-btn poster-trigger-btn"
+              onClick={() => setPosterOpen(true)}
+            >
+              生成统计海报
+            </Button>
+
             {stats.granularity === "week" && (
               <View className="m-granularity-note">时间跨度超过 62 天，趋势已按周聚合</View>
             )}
@@ -405,6 +431,54 @@ function StatsContent() {
                 </View>
               )}
             </View>
+
+            <View className="panel m-chart-card">
+              <View className="m-section-head">
+                <Text className="t-h3">购买装备分析</Text>
+                <Text className="m-sub">
+                  共 {stats.item_trade_stats.purchased_count} 笔 · 合计{" "}
+                  {formatMoney(stats.item_trade_stats.purchased_total_copper)}
+                </Text>
+              </View>
+              {stats.item_trade_stats.purchased_items.length === 0 ? (
+                <View className="chart-empty">当前范围内没有带物品名称的购买支出</View>
+              ) : (
+                <View className="m-rank-list">
+                  {stats.item_trade_stats.purchased_items.map((item) => (
+                    <View key={item.item_name} className="m-rank-row">
+                      <Text>
+                        {item.item_name} ×{item.transaction_count}
+                      </Text>
+                      <Text className="t-strong expense">{formatMoney(item.total_copper)}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+
+            <View className="panel m-chart-card">
+              <View className="m-section-head">
+                <Text className="t-h3">出售装备分析</Text>
+                <Text className="m-sub">
+                  共 {stats.item_trade_stats.sold_count} 笔 · 合计{" "}
+                  {formatMoney(stats.item_trade_stats.sold_total_copper)}
+                </Text>
+              </View>
+              {stats.item_trade_stats.sold_items.length === 0 ? (
+                <View className="chart-empty">当前范围内没有带物品名称的出售收入</View>
+              ) : (
+                <View className="m-rank-list">
+                  {stats.item_trade_stats.sold_items.map((item) => (
+                    <View key={item.item_name} className="m-rank-row">
+                      <Text>
+                        {item.item_name} ×{item.transaction_count}
+                      </Text>
+                      <Text className="t-strong income">{formatMoney(item.total_copper)}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
           </>
         )
       ) : !error ? (
@@ -412,6 +486,12 @@ function StatsContent() {
           <EmptyState title="暂无统计数据" />
         </View>
       ) : null}
+
+      <PosterModal
+        open={posterOpen}
+        data={posterData}
+        onClose={() => setPosterOpen(false)}
+      />
     </MobileShell>
   );
 }
