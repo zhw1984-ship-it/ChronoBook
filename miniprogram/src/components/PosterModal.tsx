@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, Image, Text, View } from "@tarojs/components";
 import Taro from "@tarojs/taro";
 import {
@@ -9,6 +9,8 @@ import {
   type PosterData,
 } from "../poster";
 
+const MAX_CANVAS_DIMENSION = 2048;
+
 export function PosterModal({
   open,
   data,
@@ -18,36 +20,55 @@ export function PosterModal({
   data: PosterData | null;
   onClose: () => void;
 }) {
-  const [previewPath, setPreviewPath] = useState("");
-  const [error, setError] = useState("");
+  const [preview, setPreview] = useState<{ key: string; path: string } | null>(null);
+  const [errorState, setErrorState] = useState<{ key: string; message: string } | null>(
+    null,
+  );
   const [saving, setSaving] = useState(false);
+  const dataKey = useMemo(() => (data ? JSON.stringify(data) : ""), [data]);
+  const dataRef = useRef<PosterData | null>(data);
+  dataRef.current = data;
+  const generatedKeyRef = useRef("");
 
   useEffect(() => {
-    if (!open || !data) {
-      setPreviewPath("");
-      setError("");
+    if (!open || !dataKey) {
+      generatedKeyRef.current = "";
+      setPreview(null);
+      setErrorState(null);
       return;
     }
+    if (generatedKeyRef.current === dataKey) return;
+    const currentData = dataRef.current;
+    if (!currentData) return;
+    generatedKeyRef.current = dataKey;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    setPreviewPath("");
-    setError("");
+    setPreview(null);
+    setErrorState(null);
 
     const renderNode = (node: any) => {
-      const exportWidth = POSTER_WIDTH * POSTER_EXPORT_SCALE;
-      const exportHeight = getPosterHeight(data) * POSTER_EXPORT_SCALE;
+      const baseHeight = getPosterHeight(currentData);
+      const scale = Math.max(
+        0.6,
+        Math.min(
+          POSTER_EXPORT_SCALE,
+          MAX_CANVAS_DIMENSION / Math.max(POSTER_WIDTH, baseHeight),
+        ),
+      );
+      const exportWidth = Math.round(POSTER_WIDTH * scale);
+      const exportHeight = Math.round(baseHeight * scale);
       node.width = exportWidth;
       node.height = exportHeight;
       const ctx = node.getContext("2d");
       if (!ctx) {
-        setError("当前环境不支持生成海报");
+        setErrorState({ key: dataKey, message: "当前环境不支持生成海报" });
         return;
       }
       try {
-        ctx.scale(POSTER_EXPORT_SCALE, POSTER_EXPORT_SCALE);
-        drawPoster(ctx, data);
+        ctx.scale(scale, scale);
+        drawPoster(ctx, currentData);
       } catch {
-        setError("海报生成失败，请重试");
+        setErrorState({ key: dataKey, message: "海报生成失败，请重试" });
         return;
       }
       Taro.canvasToTempFilePath({
@@ -56,10 +77,12 @@ export function PosterModal({
         destWidth: exportWidth,
         destHeight: exportHeight,
         success: (res) => {
-          if (!cancelled) setPreviewPath(res.tempFilePath);
+          if (!cancelled) setPreview({ key: dataKey, path: res.tempFilePath });
         },
         fail: () => {
-          if (!cancelled) setError("海报生成失败，请重试");
+          if (!cancelled) {
+            setErrorState({ key: dataKey, message: "海报生成失败，请重试" });
+          }
         },
       } as any);
     };
@@ -77,7 +100,7 @@ export function PosterModal({
             if (remaining > 0) {
               timer = setTimeout(() => attempt(remaining - 1), 80);
             } else {
-              setError("海报生成失败，请重试");
+              setErrorState({ key: dataKey, message: "海报生成失败，请重试" });
             }
             return;
           }
@@ -88,11 +111,16 @@ export function PosterModal({
     timer = setTimeout(() => attempt(10), 60);
     return () => {
       cancelled = true;
+      generatedKeyRef.current = "";
       if (timer) clearTimeout(timer);
     };
-  }, [open, data]);
+  }, [open, dataKey]);
 
   if (!open) return null;
+
+  const error = errorState?.key === dataKey ? errorState.message : "";
+  const previewPath = preview?.key === dataKey ? preview.path : "";
+  const previewRatio = data ? (getPosterHeight(data) / POSTER_WIDTH) * 100 : 140;
 
   const handleSave = () => {
     if (!previewPath || saving) return;
@@ -136,12 +164,19 @@ export function PosterModal({
               <Text>{error}</Text>
             </View>
           ) : previewPath ? (
-            <Image
-              className="poster-preview-img"
-              src={previewPath}
-              mode="widthFix"
-              showMenuByLongpress
-            />
+            <View className="poster-preview-frame">
+              <View
+                className="poster-preview-spacer"
+                style={{ paddingTop: `${previewRatio}%` }}
+              />
+              <Image
+                key={previewPath}
+                className="poster-preview-img"
+                src={previewPath}
+                mode="scaleToFill"
+                showMenuByLongpress
+              />
+            </View>
           ) : (
             <View className="poster-loading">
               <Text>正在生成海报…</Text>
@@ -158,7 +193,9 @@ export function PosterModal({
           </View>
         </View>
       </View>
-      <Canvas type="2d" id="poster-canvas" className="poster-canvas" />
+      {!previewPath && !error && (
+        <Canvas type="2d" id="poster-canvas" className="poster-canvas" />
+      )}
     </View>
   );
 }

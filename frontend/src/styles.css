@@ -8533,3 +8533,557 @@ a.m-news-card:active {
   font-size: 11px;
   line-height: 1.6;
 }
+
+/* Mobile home refresh: clearer hierarchy and tidier layout */
+.m-home-head {
+  align-items: center;
+  gap: 8px;
+}
+
+.m-home-head .m-page-head h1 {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.m-home-head .m-page-head p {
+  font-size: 11px;
+}
+
+.m-home-char {
+  max-width: 158px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  border: 1px solid #26272b;
+  background: #131416;
+  gap: 6px;
+}
+
+.m-home-char .class-emblem {
+  width: 24px;
+  height: 24px;
+}
+
+.m-home-char-name {
+  font-size: 13px;
+  text-shadow: none;
+}
+
+.m-home-char-sub {
+  font-size: 10px;
+  color: #969aa1;
+  margin-top: 1px;
+  text-shadow: none;
+}
+
+.m-home-char-arrow {
+  flex-shrink: 0;
+  color: #6d717a;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.m-overview-grid {
+  gap: 0;
+  padding: 13px 2px;
+  border-radius: 14px;
+  border: 1px solid #26272b;
+  background: #131416;
+}
+
+.m-overview-card {
+  position: relative;
+  padding: 0 10px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  gap: 6px;
+}
+
+.m-overview-card + .m-overview-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: #26272b;
+}
+
+.m-overview-card span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: #85888e;
+  white-space: nowrap;
+}
+
+.m-overview-card span::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #4c5058;
+  flex-shrink: 0;
+}
+
+.m-overview-card.income span::before {
+  background: var(--income);
+}
+
+.m-overview-card.expense span::before {
+  background: var(--expense);
+}
+
+.m-overview-card.net span::before {
+  background: var(--gold-strong);
+}
+
+.m-overview-card strong {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  word-break: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.m-home-section {
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #1b1c1f;
+}
+
+.m-home-section-head {
+  align-items: center;
+  gap: 8px;
+}
+
+.m-home-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.m-home-section-title h2 {
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.m-home-section-title .m-sub {
+  font-size: 10px;
+  color: #85888e;
+  white-space: nowrap;
+}
+
+.m-home-segmented {
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 8px;
+  background: #131416;
+  border: 1px solid #26272b;
+}
+
+.m-home-segmented button {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+.m-home-segmented button.active {
+  background: linear-gradient(180deg, #f8c152, #e9a62c);
+  color: #17120a;
+}
+
+.m-home-empty {
+  padding: 0;
+}
+
+.m-home-empty .empty-state {
+  min-height: 0;
+  padding: 18px 12px;
+  gap: 7px;
+}
+
+.m-home-empty .empty-rune {
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+}
+
+.m-home-empty .empty-title {
+  font-size: 14px;
+}
+
+.m-home-empty .empty-desc {
+  font-size: 11px;
+  line-height: 1.5;
+  max-width: 260px;
+}
+
+.m-home-empty .empty-action {
+  margin-top: 4px;
+}
+
+.m-home-empty .btn-sm {
+  height: 32px;
+  padding: 0 16px;
+  font-size: 12px;
+}
+
+.m-home-raid-list {
+  gap: 10px;
+}
+
+.m-home-raid-list .m-raid-ledger-card {
+  height: 122px;
+  border-radius: 12px;
+  border-color: rgba(240, 178, 58, 0.22);
+}
+
+.m-home-raid-list .m-raid-ledger-body {
+  padding: 11px 12px 10px;
+}
+
+.m-home-raid-list .m-raid-ledger-head strong {
+  font-size: 16px;
+}
+
+.m-home-raid-list .m-raid-ledger-time {
+  padding: 3px 7px;
+  background: rgba(5, 10, 18, 0.72);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.m-home-raid-list .m-raid-ledger-money {
+  gap: 8px;
+}
+
+.m-home-raid-list .m-raid-ledger-money > div {
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(5, 10, 18, 0.72);
+}
+
+.m-daily-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m-daily-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #26272b;
+  background: #131416;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.m-daily-card:active {
+  border-color: rgba(240, 178, 58, 0.45);
+}
+
+.m-daily-date {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.m-daily-date strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f4f8ff;
+  white-space: nowrap;
+}
+
+.m-daily-date span {
+  font-size: 10px;
+  color: #85888e;
+  white-space: nowrap;
+}
+
+.m-daily-money {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.m-daily-money > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.m-daily-money span {
+  font-size: 10px;
+  color: #85888e;
+}
+
+.m-daily-money strong {
+  max-width: 84px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-daily-money .income strong {
+  color: var(--income);
+}
+
+.m-daily-money .expense strong {
+  color: var(--expense);
+}
+
+.m-daily-arrow {
+  color: #6d717a;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.mobile-nav-item {
+  font-size: 11px;
+  gap: 4px;
+}
+
+/* Mobile home raid cards: two per row */
+.m-home-raid-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.m-home-raid-list .m-home-raid-card {
+  height: 138px;
+  border-radius: 12px;
+  border-color: rgba(240, 178, 58, 0.22);
+}
+
+.m-home-raid-body {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 10px 9px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.m-home-raid-name {
+  margin: 0;
+  color: #fff7e0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+.m-home-raid-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.m-home-raid-char {
+  max-width: 62px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(240, 178, 58, 0.18);
+  border: 1px solid rgba(240, 178, 58, 0.35);
+  color: #ffd98a;
+  font-size: 9px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-home-raid-date {
+  min-width: 0;
+  color: #c8d1df;
+  font-size: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.m-home-raid-money {
+  margin-top: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.m-home-raid-money > div {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 6px;
+  border-radius: 7px;
+  background: rgba(5, 10, 18, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.m-home-raid-money span {
+  color: #b8c4d8;
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.m-home-raid-money strong {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-home-raid-money .income strong {
+  color: var(--income);
+}
+
+.m-home-raid-money .expense strong {
+  color: var(--expense);
+}
+
+/* Mobile home: make amount overview the visual focus, tone down news banner */
+.m-overview-grid {
+  padding: 16px 2px;
+  border-radius: 16px;
+  border: 1px solid rgba(240, 178, 58, 0.34);
+  background:
+    radial-gradient(220px 120px at 100% 0%, rgba(240, 178, 58, 0.14), transparent 70%),
+    linear-gradient(160deg, #1b1a17 0%, #121214 60%, #0f1012 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+}
+
+.m-overview-card {
+  padding: 0 10px;
+  gap: 7px;
+}
+
+.m-overview-card span {
+  font-size: 11px;
+  color: #a4a8b0;
+}
+
+.m-overview-card span::before {
+  width: 6px;
+  height: 6px;
+}
+
+.m-overview-card strong {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.m-home-news-viewport {
+  height: 142px;
+}
+
+.m-home-news-slide {
+  padding: 13px 14px 10px;
+}
+
+.m-home-news-top {
+  margin-bottom: 6px;
+}
+
+.m-home-news-title {
+  margin-bottom: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.m-home-news-summary {
+  margin-bottom: 6px;
+  font-size: 10px;
+  line-height: 1.5;
+  -webkit-line-clamp: 1;
+}
+
+.m-home-news-foot {
+  margin-top: 4px;
+}
+
+.m-home-news-dots {
+  bottom: 9px;
+}
+
+/* Mobile home overview: sweeping light effect on the three amount stats */
+.m-overview-card {
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.m-overview-card::after {
+  content: "";
+  position: absolute;
+  top: -24%;
+  bottom: -24%;
+  left: 0;
+  width: 46%;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 236, 190, 0.1) 30%,
+    rgba(255, 246, 222, 0.34) 50%,
+    rgba(255, 236, 190, 0.1) 70%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-260%) skewX(-18deg);
+  animation: m-overview-sweep 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.m-overview-card:nth-child(2)::after {
+  animation-delay: 0.45s;
+}
+
+.m-overview-card:nth-child(3)::after {
+  animation-delay: 0.9s;
+}
+
+@keyframes m-overview-sweep {
+  0% {
+    transform: translateX(-260%) skewX(-18deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  42% {
+    transform: translateX(360%) skewX(-18deg);
+    opacity: 1;
+  }
+  50%,
+  100% {
+    transform: translateX(360%) skewX(-18deg);
+    opacity: 0;
+  }
+}

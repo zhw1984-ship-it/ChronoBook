@@ -22,7 +22,6 @@ import {
   formatGold,
   formatRaidDate,
   formatSignedGold,
-  formatTimeSpan,
   getCurrentCdRange,
 } from "../../utils";
 
@@ -131,12 +130,16 @@ function HomeContent() {
                   {overview.default_character.class_name} · {overview.default_character.server}
                 </Text>
               </View>
+              <Text className="m-home-char-arrow">›</Text>
             </>
           ) : (
-            <View className="m-home-char-meta">
-              <Text className="m-home-char-name">我的角色</Text>
-              <Text className="m-home-char-sub">点此设置默认角色 ›</Text>
-            </View>
+            <>
+              <View className="m-home-char-meta">
+                <Text className="m-home-char-name">我的角色</Text>
+                <Text className="m-home-char-sub">点此管理角色</Text>
+              </View>
+              <Text className="m-home-char-arrow">›</Text>
+            </>
           )}
         </View>
       </View>
@@ -214,15 +217,24 @@ function HomeContent() {
 
       <View className="m-overview-grid">
         <View className="m-overview-card income">
-          <Text>全部收入</Text>
+          <View className="m-overview-label">
+            <View className="m-overview-dot" />
+            <Text>全部收入</Text>
+          </View>
           <Text className="t-strong">{formatGold(overview?.total_income_copper ?? 0)}</Text>
         </View>
         <View className="m-overview-card expense">
-          <Text>全部支出</Text>
+          <View className="m-overview-label">
+            <View className="m-overview-dot" />
+            <Text>全部支出</Text>
+          </View>
           <Text className="t-strong">{formatGold(overview?.total_expense_copper ?? 0)}</Text>
         </View>
         <View className="m-overview-card net">
-          <Text>全部净收益</Text>
+          <View className="m-overview-label">
+            <View className="m-overview-dot" />
+            <Text>全部净收益</Text>
+          </View>
           <Text
             className={`t-strong ${(overview?.total_net_copper ?? 0) < 0 ? "expense-text" : "income-text"}`}
           >
@@ -236,24 +248,27 @@ function HomeContent() {
 
       {error && <View className="form-error">{error}</View>}
 
-      <View className="m-section">
-        <View className="m-section-head">
-          <Text className="t-h2">打团收支</Text>
-          <Text className="m-sub">共 {raidGroups?.total ?? 0} 场</Text>
+      <View className="m-section m-home-section">
+        <View className="m-section-head m-home-section-head">
+          <View className="m-home-section-title">
+            <Text className="t-h2">打团收支</Text>
+            <Text className="m-sub">共 {raidGroups?.total ?? 0} 场</Text>
+          </View>
+          <Segmented
+            className="m-home-segmented"
+            options={[
+              { value: "all", label: "全部" },
+              { value: "cd", label: "本 CD" },
+            ]}
+            value={raidTab}
+            onChange={(value) => setRaidTab(value)}
+          />
         </View>
-        <Segmented
-          options={[
-            { value: "all", label: "全部" },
-            { value: "cd", label: "本 CD" },
-          ]}
-          value={raidTab}
-          onChange={(value) => setRaidTab(value)}
-        />
 
         {loading && !raidGroups ? (
           <LoadingBlock />
         ) : raidItems.length === 0 ? (
-          <View className="panel">
+          <View className="panel m-home-empty">
             <EmptyState
               title="还没有打团收支"
               description={
@@ -272,7 +287,7 @@ function HomeContent() {
             />
           </View>
         ) : (
-          <View className="m-raid-ledger-list">
+          <View className="m-raid-ledger-list m-home-raid-list">
             {raidItems.map((group) => {
               const bg = apiAssetUrl(group.raid_instance_image_url);
               const instanceKey =
@@ -282,7 +297,7 @@ function HomeContent() {
               return (
                 <View
                   key={`${instanceKey}-${characterKey || "none"}`}
-                  className="m-raid-ledger-card"
+                  className="m-raid-ledger-card m-home-raid-card"
                   onClick={() =>
                     void Taro.navigateTo({
                       url: `/pages/ledger/index?id=${instanceKey}&character_id=${characterKey}${
@@ -297,29 +312,24 @@ function HomeContent() {
                     <View className="m-raid-ledger-bg m-raid-ledger-placeholder" />
                   )}
                   <View className="m-raid-ledger-shade" />
-                  <View className="m-raid-ledger-body">
-                    <View className="m-raid-ledger-head">
-                      <View className="m-raid-ledger-title">
-                        <Text className="m-raid-ledger-name">{group.raid_instance_name}</Text>
-                        <Text className="m-raid-ledger-char">
-                          {group.character_name ?? "未指定角色"}
-                        </Text>
-                      </View>
-                      <Text className="m-raid-ledger-time">
-                        {formatRaidDate(group.date)} ·{" "}
-                        {formatTimeSpan(group.ended_at, group.ended_at)}
+                  <View className="m-home-raid-body">
+                    <Text className="m-home-raid-name">{group.raid_instance_name}</Text>
+                    <View className="m-home-raid-meta">
+                      <Text className="m-home-raid-char">
+                        {group.character_name ?? "未指定角色"}
                       </Text>
+                      <Text className="m-home-raid-date">{formatRaidDate(group.date)}</Text>
                     </View>
-                    <View className="m-raid-ledger-money">
+                    <View className="m-home-raid-money">
                       <View className="income">
-                        <Text className="m-raid-ledger-label">收入</Text>
-                        <Text className="m-raid-ledger-value">
+                        <Text>收入</Text>
+                        <Text className="m-home-raid-value">
                           {formatGold(group.income_total_copper)}
                         </Text>
                       </View>
                       <View className="expense">
-                        <Text className="m-raid-ledger-label">支出</Text>
-                        <Text className="m-raid-ledger-value">
+                        <Text>支出</Text>
+                        <Text className="m-home-raid-value">
                           {formatGold(group.expense_total_copper)}
                         </Text>
                       </View>
@@ -332,24 +342,27 @@ function HomeContent() {
         )}
       </View>
 
-      <View className="m-section">
-        <View className="m-section-head">
-          <Text className="t-h2">日常收支</Text>
-          <Text className="m-sub">共 {dailyGroups?.total ?? 0} 天</Text>
+      <View className="m-section m-home-section">
+        <View className="m-section-head m-home-section-head">
+          <View className="m-home-section-title">
+            <Text className="t-h2">日常收支</Text>
+            <Text className="m-sub">共 {dailyGroups?.total ?? 0} 天</Text>
+          </View>
+          <Segmented
+            className="m-home-segmented"
+            options={[
+              { value: "all", label: "全部" },
+              { value: "cd", label: "本 CD" },
+            ]}
+            value={dailyTab}
+            onChange={(value) => setDailyTab(value)}
+          />
         </View>
-        <Segmented
-          options={[
-            { value: "all", label: "全部" },
-            { value: "cd", label: "本 CD" },
-          ]}
-          value={dailyTab}
-          onChange={(value) => setDailyTab(value)}
-        />
 
         {loading && !dailyGroups ? (
           <LoadingBlock />
         ) : dailyItems.length === 0 ? (
-          <View className="panel">
+          <View className="panel m-home-empty">
             <EmptyState
               title="还没有日常收支"
               description={
@@ -368,41 +381,33 @@ function HomeContent() {
             />
           </View>
         ) : (
-          <View className="m-raid-ledger-list">
+          <View className="m-daily-list">
             {dailyItems.map((item) => (
               <View
                 key={item.date}
-                className="m-raid-ledger-card"
+                className="m-daily-card"
                 onClick={() =>
                   void Taro.navigateTo({
                     url: `/pages/daily-ledger/index?date=${item.date}`,
                   })
                 }
               >
-                <View className="m-raid-ledger-bg m-raid-ledger-placeholder" />
-                <View className="m-raid-ledger-shade" />
-                <View className="m-raid-ledger-body">
-                  <View className="m-raid-ledger-head">
-                    <View className="m-raid-ledger-title">
-                      <Text className="m-raid-ledger-name">{formatRaidDate(item.date)}</Text>
-                      <Text className="m-raid-ledger-char">日常收支</Text>
-                    </View>
-                    <Text className="m-raid-ledger-time">共 {item.transaction_count} 笔</Text>
+                <View className="m-daily-date">
+                  <Text className="m-daily-date-main">{formatRaidDate(item.date)}</Text>
+                  <Text className="m-daily-date-sub">
+                    日常收支 · 共 {item.transaction_count} 笔
+                  </Text>
+                </View>
+                <View className="m-daily-money">
+                  <View className="income">
+                    <Text>收入</Text>
+                    <Text className="m-daily-value">{formatGold(item.income_total_copper)}</Text>
                   </View>
-                  <View className="m-raid-ledger-money">
-                    <View className="income">
-                      <Text className="m-raid-ledger-label">收入</Text>
-                      <Text className="m-raid-ledger-value">
-                        {formatGold(item.income_total_copper)}
-                      </Text>
-                    </View>
-                    <View className="expense">
-                      <Text className="m-raid-ledger-label">支出</Text>
-                      <Text className="m-raid-ledger-value">
-                        {formatGold(item.expense_total_copper)}
-                      </Text>
-                    </View>
+                  <View className="expense">
+                    <Text>支出</Text>
+                    <Text className="m-daily-value">{formatGold(item.expense_total_copper)}</Text>
                   </View>
+                  <Text className="m-daily-arrow">›</Text>
                 </View>
               </View>
             ))}

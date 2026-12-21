@@ -258,12 +258,16 @@ export function MobileHomePage() {
                   {overview.default_character.class_name} · {overview.default_character.server}
                 </div>
               </div>
+              <span className="m-home-char-arrow">›</span>
             </>
           ) : (
-            <div className="m-home-char-meta">
-              <div className="m-home-char-name">我的角色</div>
-              <div className="m-home-char-sub">点此管理角色 ›</div>
-            </div>
+            <>
+              <div className="m-home-char-meta">
+                <div className="m-home-char-name">我的角色</div>
+                <div className="m-home-char-sub">点此管理角色</div>
+              </div>
+              <span className="m-home-char-arrow">›</span>
+            </>
           )}
         </button>
       </div>
@@ -392,24 +396,27 @@ export function MobileHomePage() {
 
       {error && <div className="form-error">{error}</div>}
 
-      <section className="m-section">
-        <div className="m-section-head">
-          <h2>打团收支</h2>
-          <span className="m-sub">共 {raidGroups?.total ?? 0} 场</span>
+      <section className="m-section m-home-section">
+        <div className="m-section-head m-home-section-head">
+          <div className="m-home-section-title">
+            <h2>打团收支</h2>
+            <span className="m-sub">共 {raidGroups?.total ?? 0} 场</span>
+          </div>
+          <Segmented
+            className="m-home-segmented"
+            options={[
+              { value: "all", label: "全部" },
+              { value: "cd", label: "本 CD" },
+            ]}
+            value={raidTab}
+            onChange={(value) => setRaidTab(value)}
+          />
         </div>
-        <Segmented
-          options={[
-            { value: "all", label: "全部" },
-            { value: "cd", label: "本 CD" },
-          ]}
-          value={raidTab}
-          onChange={(value) => setRaidTab(value)}
-        />
 
         {loading && !raidGroups ? (
           <LoadingBlock />
         ) : raidItems.length === 0 ? (
-          <div className="panel">
+          <div className="panel m-home-empty">
             <EmptyState
               title="还没有打团收支"
               description={
@@ -429,7 +436,7 @@ export function MobileHomePage() {
             />
           </div>
         ) : (
-          <div className="m-raid-ledger-list">
+          <div className="m-raid-ledger-list m-home-raid-list">
             {raidItems.map((group) => {
               const bg = apiAssetUrl(group.raid_instance_image_url);
               const instanceKey =
@@ -439,7 +446,7 @@ export function MobileHomePage() {
                 <button
                   key={`${instanceKey}-${characterKey}`}
                   type="button"
-                  className="m-raid-ledger-card"
+                  className="m-raid-ledger-card m-home-raid-card"
                   onClick={() =>
                     navigate(
                       `/m/raid-ledger/${instanceKey}/${characterKey}${
@@ -458,20 +465,15 @@ export function MobileHomePage() {
                     <div className="m-raid-ledger-bg m-raid-ledger-placeholder" />
                   )}
                   <div className="m-raid-ledger-shade" />
-                  <div className="m-raid-ledger-body">
-                    <div className="m-raid-ledger-head">
-                      <div className="m-raid-ledger-title">
-                        <strong>{group.raid_instance_name}</strong>
-                        <span className="m-raid-ledger-char">
-                          {group.character_name ?? "未指定角色"}
-                        </span>
-                      </div>
-                      <span className="m-raid-ledger-time">
-                        {formatRaidDate(group.date)} ·{" "}
-                        {formatTimeSpan(group.ended_at, group.ended_at)}
+                  <div className="m-home-raid-body">
+                    <strong className="m-home-raid-name">{group.raid_instance_name}</strong>
+                    <div className="m-home-raid-meta">
+                      <span className="m-home-raid-char">
+                        {group.character_name ?? "未指定角色"}
                       </span>
+                      <span className="m-home-raid-date">{formatRaidDate(group.date)}</span>
                     </div>
-                    <div className="m-raid-ledger-money">
+                    <div className="m-home-raid-money">
                       <div className="income">
                         <span>收入</span>
                         <strong>{formatGold(group.income_total_copper)}</strong>
@@ -489,24 +491,27 @@ export function MobileHomePage() {
         )}
       </section>
 
-      <section className="m-section">
-        <div className="m-section-head">
-          <h2>日常收支</h2>
-          <span className="m-sub">共 {dailyGroups?.total ?? 0} 天</span>
+      <section className="m-section m-home-section">
+        <div className="m-section-head m-home-section-head">
+          <div className="m-home-section-title">
+            <h2>日常收支</h2>
+            <span className="m-sub">共 {dailyGroups?.total ?? 0} 天</span>
+          </div>
+          <Segmented
+            className="m-home-segmented"
+            options={[
+              { value: "all", label: "全部" },
+              { value: "cd", label: "本 CD" },
+            ]}
+            value={dailyTab}
+            onChange={(value) => setDailyTab(value)}
+          />
         </div>
-        <Segmented
-          options={[
-            { value: "all", label: "全部" },
-            { value: "cd", label: "本 CD" },
-          ]}
-          value={dailyTab}
-          onChange={(value) => setDailyTab(value)}
-        />
 
         {loading && !dailyGroups ? (
           <LoadingBlock />
         ) : dailyItems.length === 0 ? (
-          <div className="panel">
+          <div className="panel m-home-empty">
             <EmptyState
               title="还没有日常收支"
               description={
@@ -526,34 +531,28 @@ export function MobileHomePage() {
             />
           </div>
         ) : (
-          <div className="m-raid-ledger-list">
+          <div className="m-daily-list">
             {dailyItems.map((item) => (
               <button
                 key={item.date}
                 type="button"
-                className="m-raid-ledger-card"
+                className="m-daily-card"
                 onClick={() => navigate(`/m/daily-ledger/${item.date}`)}
               >
-                <div className="m-raid-ledger-bg m-raid-ledger-placeholder" />
-                <div className="m-raid-ledger-shade" />
-                <div className="m-raid-ledger-body">
-                  <div className="m-raid-ledger-head">
-                    <div className="m-raid-ledger-title">
-                      <strong>{formatRaidDate(item.date)}</strong>
-                      <span className="m-raid-ledger-char">日常收支</span>
-                    </div>
-                    <span className="m-raid-ledger-time">共 {item.transaction_count} 笔</span>
+                <div className="m-daily-date">
+                  <strong>{formatRaidDate(item.date)}</strong>
+                  <span>日常收支 · 共 {item.transaction_count} 笔</span>
+                </div>
+                <div className="m-daily-money">
+                  <div className="income">
+                    <span>收入</span>
+                    <strong>{formatGold(item.income_total_copper)}</strong>
                   </div>
-                  <div className="m-raid-ledger-money">
-                    <div className="income">
-                      <span>收入</span>
-                      <strong>{formatGold(item.income_total_copper)}</strong>
-                    </div>
-                    <div className="expense">
-                      <span>支出</span>
-                      <strong>{formatGold(item.expense_total_copper)}</strong>
-                    </div>
+                  <div className="expense">
+                    <span>支出</span>
+                    <strong>{formatGold(item.expense_total_copper)}</strong>
                   </div>
+                  <span className="m-daily-arrow">›</span>
                 </div>
               </button>
             ))}

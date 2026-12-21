@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ScrollView, Text, View } from "@tarojs/components";
+import { Canvas, ScrollView, Text, View } from "@tarojs/components";
 import Taro from "@tarojs/taro";
 import { ApiError, newsApi } from "../../api";
 import { RequireAuth, useToast } from "../../auth";
@@ -121,44 +121,152 @@ function GoldCard({
   );
 }
 
-function GoldTrendBars({ points }: { points: GoldHistoryPoint[] }) {
-  const prices = points.map((point) => point.price);
-  const minPrice = Math.min(...prices);
-  const maxPrice = Math.max(...prices);
-  const span = maxPrice - minPrice;
-  const first = points[0];
-  const middle = points[Math.floor(points.length / 2)];
-  const last = points[points.length - 1];
-  return (
-    <View className="m-trend-chart">
-      <View className="m-trend-chart-axis">
-        <Text>¥{maxPrice.toFixed(2)}</Text>
-        <Text>¥{((maxPrice + minPrice) / 2).toFixed(2)}</Text>
-        <Text>¥{minPrice.toFixed(2)}</Text>
-      </View>
-      <View className="m-trend-chart-main">
-        <View className="m-trend-bars">
-          {points.map((point, index) => {
-            const ratio = span > 0 ? (point.price - minPrice) / span : 0.5;
-            const height = 10 + ratio * 90;
-            return (
-              <View key={point.date} className="m-trend-bar-col">
-                <View
-                  className={`m-trend-bar ${index === points.length - 1 ? "latest" : ""}`}
-                  style={{ height: `${height}%` }}
-                />
-              </View>
-            );
-          })}
-        </View>
-        <View className="m-trend-x-axis">
-          <Text>{first.date.slice(5)}</Text>
-          <Text>{middle.date.slice(5)}</Text>
-          <Text>{last.date.slice(5)}</Text>
-        </View>
-      </View>
-    </View>
-  );
+function GoldTrendCanvas({ points }: { points: GoldHistoryPoint[] }) {
+  useEffect(() => {
+    if (points.length === 0) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const draw = (node: any, width: number, height: number) => {
+      const dpr = Taro.getSystemInfoSync().pixelRatio || 2;
+      node.width = Math.round(width * dpr);
+      node.height = Math.round(height * dpr);
+      const ctx = node.getContext("2d");
+      if (!ctx) return;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const padding = { top: 16, right: 12, bottom: 24, left: 48 };
+      const plotWidth = Math.max(1, width - padding.left - padding.right);
+      const plotHeight = Math.max(1, height - padding.top - padding.bottom);
+      const prices = points.map((point) => point.price);
+      const rawMin = Math.min(...prices);
+      const rawMax = Math.max(...prices);
+      let minPrice = rawMin;
+      let maxPrice = rawMax;
+      if (rawMin === rawMax) {
+        const delta = Math.max(0.01, Math.abs(rawMin) * 0.02);
+        minPrice -= delta;
+        maxPrice += delta;
+      } else {
+        const margin = (rawMax - rawMin) * 0.12;
+        minPrice -= margin;
+        maxPrice += margin;
+      }
+      const xOf = (index: number) =>
+        points.length === 1
+          ? padding.left + plotWidth / 2
+          : padding.left + (index / (points.length - 1)) * plotWidth;
+      const yOf = (price: number) =>
+        padding.top + ((maxPrice - price) / (maxPrice - minPrice)) * plotHeight;
+      const coords = points.map((point, index) => ({
+        x: xOf(index),
+        y: yOf(point.price),
+      }));
+
+      ctx.font = "9px sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "right";
+      for (let index = 0; index < 4; index += 1) {
+        const tick = minPrice + ((maxPrice - minPrice) * index) / 3;
+        const y = yOf(tick);
+        ctx.beginPath();
+        ctx.setLineDash(index === 0 ? [] : [3, 4]);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.lineWidth = 1;
+        ctx.moveTo(padding.left, y);
+        ctx.lineTo(width - padding.right, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#7f838b";
+        ctx.fillText(`¥${tick.toFixed(2)}`, padding.left - 6, y);
+      }
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      const tickCount = points.length <= 1 ? 1 : Math.min(3, points.length);
+      for (let index = 0; index < tickCount; index += 1) {
+        const pointIndex =
+          tickCount === 1 ? 0 : Math.round((index * (points.length - 1)) / (tickCount - 1));
+        ctx.fillStyle = "#7f838b";
+        ctx.fillText(points[pointIndex].date.slice(5), xOf(pointIndex), height - 6);
+      }
+
+      if (points.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(coords[0].x, coords[0].y);
+        for (let index = 1; index < coords.length; index += 1) {
+          ctx.lineTo(coords[index].x, coords[index].y);
+        }
+        ctx.lineTo(coords[coords.length - 1].x, padding.top + plotHeight);
+        ctx.lineTo(coords[0].x, padding.top + plotHeight);
+        ctx.closePath();
+        const gradient = ctx.createLinearGradient(
+          0,
+          padding.top,
+          0,
+          padding.top + plotHeight,
+        );
+        gradient.addColorStop(0, "rgba(240, 178, 58, 0.32)");
+        gradient.addColorStop(1, "rgba(240, 178, 58, 0.02)");
+        ctx.fillStyle = gradient;
+        ctx.fill();
+      }
+
+      if (points.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(coords[0].x, coords[0].y);
+        for (let index = 1; index < coords.length; index += 1) {
+          ctx.lineTo(coords[index].x, coords[index].y);
+        }
+        ctx.strokeStyle = "#f0b23a";
+        ctx.lineWidth = 2.2;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+
+      coords.forEach((coord, index) => {
+        const isLast = index === coords.length - 1;
+        ctx.beginPath();
+        ctx.arc(coord.x, coord.y, isLast ? 3.6 : 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = isLast ? "#ffe3a3" : "#f0b23a";
+        ctx.fill();
+        ctx.strokeStyle = "#111214";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      });
+    };
+
+    const attempt = (remaining: number) => {
+      if (cancelled) return;
+      const query = Taro.createSelectorQuery();
+      query
+        .select("#gold-trend-canvas")
+        .fields({ node: true, size: true })
+        .exec((result) => {
+          if (cancelled) return;
+          const item = result?.[0] as
+            | { node?: any; width?: number; height?: number }
+            | undefined;
+          if (!item?.node || !item.width || !item.height) {
+            if (remaining > 0) {
+              timer = setTimeout(() => attempt(remaining - 1), 60);
+            }
+            return;
+          }
+          draw(item.node, item.width, item.height);
+        });
+    };
+
+    timer = setTimeout(() => attempt(10), 50);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [points]);
+
+  return <Canvas type="2d" id="gold-trend-canvas" className="m-trend-canvas" />;
 }
 
 function TrendModal({ market, onClose }: { market: string; onClose: () => void }) {
@@ -269,7 +377,7 @@ function TrendModal({ market, onClose }: { market: string; onClose: () => void }
             </View>
 
             <View className="m-trend-chart-wrap">
-              <GoldTrendBars points={points} />
+              <GoldTrendCanvas points={points} />
             </View>
             {data?.note && (
               <View className="m-trend-note">
