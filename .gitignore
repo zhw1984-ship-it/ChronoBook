@@ -18,3 +18,8 @@ dist/
 .vite/
 *.local
 *.tsbuildinfo
+
+# iOS
+ios/build/
+ios/ChronoBook.xcodeproj/xcuserdata/
+ios/ChronoBook.xcodeproj/project.xcworkspace/xcuserdata/

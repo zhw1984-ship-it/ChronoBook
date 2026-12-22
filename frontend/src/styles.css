@@ -7820,6 +7820,57 @@ a.m-news-card:active {
   color: #ffe3a3;
 }
 
+.news-gear-item-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gear-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid #3a3d46;
+  background: #0b0c0e;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.gear-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gear-icon.legendary {
+  border-color: rgba(255, 138, 0, 0.78);
+  box-shadow: 0 0 8px rgba(255, 138, 0, 0.25);
+}
+
+.gear-icon.epic {
+  border-color: rgba(163, 53, 238, 0.78);
+  box-shadow: 0 0 6px rgba(163, 53, 238, 0.22);
+}
+
+.gear-icon.rare {
+  border-color: rgba(0, 112, 221, 0.78);
+}
+
+.gear-icon.uncommon {
+  border-color: rgba(30, 255, 0, 0.55);
+}
+
+.gear-icon-fallback {
+  color: #ffd76e;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
 .news-gear-quality {
   font-weight: 600;
 }

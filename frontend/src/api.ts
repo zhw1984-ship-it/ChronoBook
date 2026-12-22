@@ -73,6 +73,12 @@ function extractDetail(data: unknown, fallback: string): string {
 
 const API_BASE_URL = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/v1`;
 
+export function gearIconUrl(path?: string | null): string {
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   if (init?.body && !headers.has("Content-Type")) {

@@ -517,6 +517,8 @@ export interface GoldHistoryResponse {
 export interface GearPriceItem {
   item_id: number;
   name: string;
+  icon?: string | null;
+  icon_url?: string | null;
   raid: string;
   raid_name: string;
   difficulty: string;

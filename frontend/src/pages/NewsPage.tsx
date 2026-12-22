@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError, newsApi } from "../api";
 import { useAuth, useToast } from "../auth";
+import { GearIcon } from "../components/GearIcon";
 import { GoldTrendChart } from "../components/GoldTrendChart";
 import { DesktopShell } from "../components/Shell";
 import { EmptyState, Icon, LoadingBlock } from "../components/ui";
@@ -342,8 +343,16 @@ function GearPriceCard({ payload }: { payload: GearPricePayload }) {
           {displayItems.map((item) => (
             <tr key={item.item_id}>
               <td>
-                <span className={`news-gear-quality ${item.quality}`}>{item.name}</span>
-                {item.is_p7 && <span className="news-p7-tag">P7</span>}
+                <div className="news-gear-item-cell">
+                  <GearIcon
+                    iconUrl={item.icon_url}
+                    name={item.name}
+                    quality={item.quality}
+                    size={28}
+                  />
+                  <span className={`news-gear-quality ${item.quality}`}>{item.name}</span>
+                  {item.is_p7 && <span className="news-p7-tag">P7</span>}
+                </div>
               </td>
               <td>
                 {item.raid_name}

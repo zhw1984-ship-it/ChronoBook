@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError, newsApi } from "../api";
+import { GearIcon } from "../components/GearIcon";
 import { GoldTrendChart } from "../components/GoldTrendChart";
 import { MobileShell } from "../components/Shell";
 import { EmptyState, LoadingBlock } from "../components/ui";
@@ -293,6 +294,12 @@ function MobileGearCard({ payload }: { payload: GearPricePayload }) {
             <div className="m-gear-item-main">
               <div className="m-gear-item-title">
                 <span className={`m-gear-rank ${item.quality}`}>{index + 1}</span>
+                <GearIcon
+                  iconUrl={item.icon_url}
+                  name={item.name}
+                  quality={item.quality}
+                  size={24}
+                />
                 <span className="m-gear-name">{item.name}</span>
                 {item.is_p7 && <span className="m-p7-tag">P7</span>}
               </div>

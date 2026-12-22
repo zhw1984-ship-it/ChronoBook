@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Query, Request
+from fastapi.responses import Response
 
 from app.api.deps import AdminUser, CurrentUser, DbSession
 from app.schemas.news import (
@@ -41,6 +42,15 @@ def get_gold_history(
     days: int = Query(default=30, ge=7, le=90),
 ) -> GoldPriceHistoryResponse:
     return news_service.get_gold_history(db, market=market, days=days)
+
+
+@router.get("/gear-icon/{icon}", summary="装备图标（代理缓存）")
+def get_gear_icon(icon: str) -> Response:
+    return Response(
+        content=news_service.get_gear_icon(icon),
+        media_type="image/jpeg",
+        headers={"Cache-Control": "public, max-age=604800"},
+    )
 
 
 @router.get("/{news_id}", response_model=NewsItemResponse, summary="资讯详情")

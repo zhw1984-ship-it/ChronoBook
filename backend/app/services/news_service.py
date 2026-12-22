@@ -10,6 +10,7 @@ import urllib.parse
 import urllib.request
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from functools import lru_cache
 from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException, status
@@ -36,6 +37,14 @@ GEAR_SOURCE_URL = "https://gearinsight.cn/wow/titan/gprice"
 GEAR_RESERVE_API_URL = "https://gearinsight.cn/api/wow/titan/gprice/reserve"
 GEAR_SOURCE_NAME = "GearInsight · 时光服G团物价"
 GEAR_DISCLAIMER = "第三方社区上报数据，样本有限，仅供参考，非官方价格。"
+GEAR_ICON_BASE_URL = "https://gearinsight.cn/static/icons"
+GEAR_ICON_PLACEHOLDER = "inv_misc_questionmark"
+GEAR_ICON_FALLBACK_BY_ITEM_ID = {
+    272955: "inv_enchant_shardprismaticlarge",
+    267339: "inv_enchant_shardprismaticlarge",
+    19872: "ability_mount_raptor",
+}
+GEAR_ICON_NAME_RE = re.compile(r"^[a-z0-9_]{1,80}$")
 P7_RAID_KEYWORDS = ("卡拉赞", "格鲁尔", "玛瑟里顿", "karazhan", "gruul", "magtheridon")
 P7_RAID_CODES = {"KZ", "KLZ", "KAR", "KARA", "KARAZHAN", "GRU", "GLR", "GRUUL", "MAG", "MAGTHERIDON"}
 TIME_HISTORY_URL = "https://whysoeasytools.cn/data/game-commercial-index.json"
@@ -625,6 +634,38 @@ def get_gold_history(
     )
 
 
+def _resolve_gear_icon(item_id: int, raw_icon: object) -> str:
+    icon = str(raw_icon or "").strip().lower().replace(" ", "_")
+    if GEAR_ICON_NAME_RE.fullmatch(icon):
+        return icon
+    return GEAR_ICON_FALLBACK_BY_ITEM_ID.get(item_id, GEAR_ICON_PLACEHOLDER)
+
+
+@lru_cache(maxsize=256)
+def get_gear_icon(icon: str) -> bytes:
+    key = (icon or "").strip().lower()
+    if not GEAR_ICON_NAME_RE.fullmatch(key):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="装备图标不存在")
+    url = f"{GEAR_ICON_BASE_URL}/{key}.jpg"
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+            "Referer": GEAR_SOURCE_URL,
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            data = response.read()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("获取装备图标失败 %s: %s", key, exc)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="装备图标不存在") from exc
+    if not data:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="装备图标不存在")
+    return data
+
+
 def _is_p7_gear_row(row: dict) -> bool:
     fb = str(row.get("fb") or "").strip()
     fb_cn = str(row.get("fbCn") or "").strip()
@@ -662,9 +703,13 @@ def _fetch_titan_gear() -> dict:
                 p7_raids.add(raid_label)
         if row.get("median") is None:
             continue
+        item_id = int(row.get("itemId") or 0)
+        icon = _resolve_gear_icon(item_id, row.get("icon"))
         item = {
-            "item_id": int(row.get("itemId") or 0),
+            "item_id": item_id,
             "name": str(row.get("name") or "未知装备"),
+            "icon": icon,
+            "icon_url": f"/news/gear-icon/{icon}",
             "raid": str(row.get("fb") or ""),
             "raid_name": str(row.get("fbCn") or row.get("fb") or ""),
             "difficulty": str(row.get("diff") or ""),
