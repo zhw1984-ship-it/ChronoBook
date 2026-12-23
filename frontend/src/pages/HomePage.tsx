@@ -10,7 +10,7 @@ import {
   raidInstancesApi,
   transactionsApi,
 } from "../api";
-import { useToast } from "../auth";
+import { useAuth, useToast } from "../auth";
 import {
   AchievementBadge,
   getCurrentAchievementCode,
@@ -52,6 +52,7 @@ import {
 const RANGE_PRESETS: RangePreset[] = ["all", "week", "month", "last_month", "last30", "custom"];
 
 export function HomePage() {
+  const { user } = useAuth();
   const { showToast } = useToast();
   const [meta, setMeta] = useState<{
     categories: Category[];
@@ -256,184 +257,283 @@ export function HomePage() {
   const currentPage = list?.page ?? page;
   const items = list?.items ?? [];
 
+  const displayName = user?.nickname || user?.username || "冒险者";
+  const unlockedCount = achievements?.unlocked_count ?? 0;
+  const totalCount = achievements?.total_count ?? 0;
+  const achievementPercent = totalCount > 0 ? Math.round((unlockedCount / totalCount) * 100) : 0;
+
   return (
     <DesktopShell>
-      <div className="page-heading">
-        <div>
-          <div className="page-eyebrow">LEDGER · 个人账本</div>
-          <h1>我的时光手帐</h1>
-          <p>每一笔打团收入与支出，都值得被认真记录。</p>
-        </div>
-        <div className="heading-actions">
-          <Link to="/new" className="btn btn-primary">
-            <Icon name="plus" size={16} />
-            记一笔（收入/支出）
-          </Link>
-        </div>
-      </div>
-
-      {banners.length > 0 && (
-        <section className="home-news-banner">
-          <div className="home-news-banner-head">
+      <div className="home-layout">
+        <aside className="home-side">
+          <div className="side-profile">
+            <span className="side-avatar">{displayName.slice(0, 1).toUpperCase()}</span>
             <div>
-              <div className="ledger-achievement-eyebrow">LATEST NEWS · 首页推荐</div>
-              <h2>艾泽拉斯资讯速递</h2>
+              <div className="side-name">{displayName}</div>
+              <div className="side-role">
+                @{user?.username} · {user?.role === 1 ? "系统管理员" : "冒险者"}
+              </div>
             </div>
-            <Link to="/news" className="btn btn-sm btn-ghost">
-              查看全部资讯 →
+          </div>
+
+          <div className="side-label">当前称号</div>
+          <div className="side-title-card income">
+            <AchievementBadge
+              code={getCurrentAchievementCode(achievements, 1) ?? "income_novice"}
+              unlocked={Boolean(achievements?.income_title)}
+              size={36}
+              metric={1}
+            />
+            <div className="side-title-info">
+              <span>收入称号</span>
+              <strong>{achievements?.income_title ?? "尚未解锁"}</strong>
+              <em>累计收入 {formatMoney(achievements?.total_income_copper ?? 0)}</em>
+            </div>
+          </div>
+          <div className="side-title-card expense">
+            <AchievementBadge
+              code={getCurrentAchievementCode(achievements, 2) ?? "expense_rookie"}
+              unlocked={Boolean(achievements?.expense_title)}
+              size={36}
+              metric={2}
+            />
+            <div className="side-title-info">
+              <span>支出称号</span>
+              <strong>{achievements?.expense_title ?? "尚未解锁"}</strong>
+              <em>累计支出 {formatMoney(achievements?.total_expense_copper ?? 0)}</em>
+            </div>
+          </div>
+
+          <div className="side-stats-row">
+            <div>
+              <span>已解锁称号</span>
+              <strong>
+                {unlockedCount} / {totalCount}
+              </strong>
+            </div>
+            <div>
+              <span>角色数量</span>
+              <strong>{meta.characters.length}</strong>
+            </div>
+          </div>
+
+          <div className="side-label">快捷入口</div>
+          <div className="side-chips">
+            <Link to="/new" className="side-chip active">
+              记一笔
+            </Link>
+            <Link to="/stats" className="side-chip">
+              统计
+            </Link>
+            <Link to="/achievements" className="side-chip">
+              成就
+            </Link>
+            <Link to="/news" className="side-chip">
+              资讯
+            </Link>
+            <Link to="/characters" className="side-chip">
+              角色
+            </Link>
+            <Link to="/import" className="side-chip">
+              插件同步
             </Link>
           </div>
-          <div className="home-news-banner-grid">
-            {banners.map((item) => {
-              const content = (
-                <>
-                  <div className="home-news-banner-top">
-                    <span
-                      className={`badge ${item.kind === 1 ? "badge-system" : "badge-gold"}`}
-                    >
-                      {item.kind_name}
-                    </span>
-                    <span className="home-news-banner-source">{item.source_name}</span>
-                  </div>
-                  <div className="home-news-banner-title">{item.title}</div>
-                  {item.summary && (
-                    <div className="home-news-banner-summary">{item.summary}</div>
+
+          <div className="side-gauge">
+            <div className="side-gauge-head">
+              <span>成就解锁进度</span>
+              <strong>{achievementPercent}%</strong>
+            </div>
+            <div className="side-gauge-bar">
+              <span style={{ width: `${achievementPercent}%` }} />
+            </div>
+            <div className="side-gauge-foot">
+              已解锁 {unlockedCount} / {totalCount} 个称号
+            </div>
+          </div>
+        </aside>
+
+        <div className="home-main">
+          <section className="home-hero">
+            <div className="hero-left">
+              <div className="hero-kicker">TOTAL OVERVIEW · 累计收支总览</div>
+              <div className="hero-metric">
+                <span
+                  className={`hero-net ${
+                    (overview?.total_net_copper ?? 0) < 0 ? "negative" : ""
+                  }`}
+                >
+                  {formatSignedGold(
+                    Math.abs(overview?.total_net_copper ?? 0),
+                    (overview?.total_net_copper ?? 0) >= 0 ? 1 : 2,
                   )}
-                  <div className="home-news-banner-foot">
-                    {item.kind === 2
-                      ? "实时行情 · 点击查看详情"
-                      : item.kind === 3
-                        ? "装备参考价 · 点击查看详情"
-                        : item.published_at
-                          ? item.published_at.slice(0, 10)
-                          : "查看详情"}
-                    <span className="home-news-banner-arrow">→</span>
+                </span>
+                <span className="hero-net-label">累计净收益</span>
+              </div>
+            </div>
+            <div className="hero-divider" />
+            <div className="hero-stat">
+              <span>累计收入</span>
+              <strong className="income">
+                {formatGold(overview?.total_income_copper ?? 0)}
+              </strong>
+            </div>
+            <div className="hero-stat">
+              <span>累计支出</span>
+              <strong className="expense">
+                {formatGold(overview?.total_expense_copper ?? 0)}
+              </strong>
+            </div>
+            <div className="hero-right">
+              <Link to="/stats" className="hero-icon-btn" title="查看统计">
+                <Icon name="chart" size={16} />
+              </Link>
+              <Link to="/new" className="hero-primary-btn">
+                <Icon name="plus" size={15} />
+                记一笔
+              </Link>
+            </div>
+          </section>
+
+          <section className="overview-grid">
+            <div className="overview-card income">
+              <div className="overview-label">
+                <span className="overview-icon">
+                  <Icon name="trendUp" size={14} />
+                </span>
+                本CD收入
+              </div>
+              <div className="overview-value">{formatGold(overview?.week_income_copper ?? 0)}</div>
+              <div className="overview-foot">周一至周日累计</div>
+            </div>
+            <div className="overview-card expense">
+              <div className="overview-label">
+                <span className="overview-icon">
+                  <Icon name="trendDown" size={14} />
+                </span>
+                本CD支出
+              </div>
+              <div className="overview-value">{formatGold(overview?.week_expense_copper ?? 0)}</div>
+              <div className="overview-foot">拍装备、药水与修理等</div>
+            </div>
+            <div className="overview-card net">
+              <div className="overview-label">
+                <span className="overview-icon">
+                  <Icon name="chart" size={14} />
+                </span>
+                本CD净收益
+              </div>
+              <div
+                className={`overview-value ${
+                  (overview?.week_net_copper ?? 0) < 0 ? "negative" : ""
+                }`}
+              >
+                {formatSignedGold(
+                  Math.abs(overview?.week_net_copper ?? 0),
+                  (overview?.week_net_copper ?? 0) >= 0 ? 1 : 2,
+                )}
+              </div>
+              <div className="overview-foot">收入减去支出</div>
+            </div>
+            <div className="overview-card character-card">
+              <div className="overview-label">
+                <span className="overview-icon">
+                  <Icon name="user" size={14} />
+                </span>
+                当前默认角色
+              </div>
+              {overview?.default_character ? (
+                <>
+                  <div className="overview-value character-name">
+                    {overview.default_character.name}
+                  </div>
+                  <div className="overview-foot">
+                    {overview.default_character.class_name}
+                    {overview.default_character.spec
+                      ? ` · ${overview.default_character.spec}`
+                      : ""}{" "}
+                    · {overview.default_character.server}
                   </div>
                 </>
-              );
-              return item.kind === 1 && item.url ? (
-                <a
-                  key={item.id}
-                  className="home-news-banner-card"
-                  href={item.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {content}
-                </a>
               ) : (
-                <Link key={item.id} className="home-news-banner-card" to="/news">
-                  {content}
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      <section className="ledger-achievement-hero">
-        <div className="ledger-achievement-main">
-          <div className="ledger-achievement-eyebrow">MY TITLES · 我当前的打团称号</div>
-          <div className="ledger-achievement-titles">
-            <div className="ledger-title-card income">
-              <AchievementBadge
-                code={getCurrentAchievementCode(achievements, 1) ?? "income_novice"}
-                unlocked={Boolean(achievements?.income_title)}
-                size={62}
-                metric={1}
-              />
-              <div className="ledger-title-info">
-                <span>收入称号</span>
-                <strong>{achievements?.income_title ?? "尚未解锁"}</strong>
-                <em>累计收入 {formatMoney(achievements?.total_income_copper ?? 0)}</em>
-              </div>
+                <>
+                  <div className="overview-value character-name muted">尚未设置</div>
+                  <div className="overview-foot">创建角色后自动设为默认</div>
+                </>
+              )}
+              <Link to="/characters" className="card-link">
+                管理角色 →
+              </Link>
             </div>
-            <div className="ledger-title-card expense">
-              <AchievementBadge
-                code={getCurrentAchievementCode(achievements, 2) ?? "expense_rookie"}
-                unlocked={Boolean(achievements?.expense_title)}
-                size={62}
-                metric={2}
-              />
-              <div className="ledger-title-info">
-                <span>支出称号</span>
-                <strong>{achievements?.expense_title ?? "尚未解锁"}</strong>
-                <em>累计支出 {formatMoney(achievements?.total_expense_copper ?? 0)}</em>
-              </div>
+          </section>
+
+          {!meta.characters.length && !overview?.default_character && (
+            <div className="notice-banner">
+              <span>你还没有游戏角色，创建角色后可以按角色统计每一场团的盈亏。</span>
+              <Link to="/characters" className="btn btn-sm btn-primary">
+                去创建角色
+              </Link>
             </div>
-          </div>
-        </div>
-        <div className="ledger-achievement-side">
-          <div className="ledger-achievement-unlocked">
-            <span>已解锁称号</span>
-            <strong>
-              {achievements?.unlocked_count ?? 0} / {achievements?.total_count ?? 0}
-            </strong>
-          </div>
-          <Link to="/achievements" className="btn btn-sm btn-ghost">
-            查看全部成就 →
-          </Link>
-        </div>
-      </section>
-
-      {!meta.characters.length && !overview?.default_character && (
-        <div className="notice-banner">
-          <span>你还没有游戏角色，创建角色后可以按角色统计每一场团的盈亏。</span>
-          <Link to="/characters" className="btn btn-sm btn-primary">
-            去创建角色
-          </Link>
-        </div>
-      )}
-
-      <section className="overview-grid">
-        <div className="overview-card income">
-          <div className="overview-label">本CD收入</div>
-          <div className="overview-value">{formatGold(overview?.week_income_copper ?? 0)}</div>
-          <div className="overview-foot">周一至周日累计</div>
-        </div>
-        <div className="overview-card expense">
-          <div className="overview-label">本CD支出</div>
-          <div className="overview-value">{formatGold(overview?.week_expense_copper ?? 0)}</div>
-          <div className="overview-foot">拍装备、药水与修理等</div>
-        </div>
-        <div className="overview-card net">
-          <div className="overview-label">本CD净收益</div>
-          <div
-            className={`overview-value ${
-              (overview?.week_net_copper ?? 0) < 0 ? "negative" : ""
-            }`}
-          >
-            {formatSignedGold(
-              Math.abs(overview?.week_net_copper ?? 0),
-              (overview?.week_net_copper ?? 0) >= 0 ? 1 : 2,
-            )}
-          </div>
-          <div className="overview-foot">收入减去支出</div>
-        </div>
-        <div className="overview-card character-card">
-          <div className="overview-label">当前默认角色</div>
-          {overview?.default_character ? (
-            <>
-              <div className="overview-value character-name">
-                {overview.default_character.name}
-              </div>
-              <div className="overview-foot">
-                {overview.default_character.class_name}
-                {overview.default_character.spec ? ` · ${overview.default_character.spec}` : ""} ·{" "}
-                {overview.default_character.server}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="overview-value character-name muted">尚未设置</div>
-              <div className="overview-foot">创建角色后自动设为默认</div>
-            </>
           )}
-          <Link to="/characters" className="card-link">
-            管理角色 →
-          </Link>
-        </div>
-      </section>
+
+          {banners.length > 0 && (
+            <section className="home-news-banner">
+              <div className="home-news-banner-head">
+                <div>
+                  <div className="ledger-achievement-eyebrow">LATEST NEWS · 首页推荐</div>
+                  <h2>艾泽拉斯资讯速递</h2>
+                </div>
+                <Link to="/news" className="btn btn-sm btn-ghost">
+                  查看全部资讯 →
+                </Link>
+              </div>
+              <div className="home-news-banner-grid">
+                {banners.map((item) => {
+                  const content = (
+                    <>
+                      <div className="home-news-banner-top">
+                        <span
+                          className={`badge ${item.kind === 1 ? "badge-system" : "badge-gold"}`}
+                        >
+                          {item.kind_name}
+                        </span>
+                        <span className="home-news-banner-source">{item.source_name}</span>
+                      </div>
+                      <div className="home-news-banner-title">{item.title}</div>
+                      {item.summary && (
+                        <div className="home-news-banner-summary">{item.summary}</div>
+                      )}
+                      <div className="home-news-banner-foot">
+                        {item.kind === 2
+                          ? "实时行情 · 点击查看详情"
+                          : item.kind === 3
+                            ? "装备参考价 · 点击查看详情"
+                            : item.published_at
+                              ? item.published_at.slice(0, 10)
+                              : "查看详情"}
+                        <span className="home-news-banner-arrow">→</span>
+                      </div>
+                    </>
+                  );
+                  return item.kind === 1 && item.url ? (
+                    <a
+                      key={item.id}
+                      className="home-news-banner-card"
+                      href={item.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <Link key={item.id} className="home-news-banner-card" to="/news">
+                      {content}
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
       <section className="panel filter-panel">
         <div className="filter-row">
@@ -719,6 +819,8 @@ export function HomePage() {
           </>
         )}
       </section>
+        </div>
+      </div>
 
       <Modal
         open={drawer !== null}

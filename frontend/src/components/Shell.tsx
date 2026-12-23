@@ -4,15 +4,31 @@ import { useAuth, useToast } from "../auth";
 import { assetUrl, desktopToMobile } from "../utils";
 import { Icon } from "./ui";
 
-const DESKTOP_NAV = [
-  { to: "/", label: "账本", end: true },
-  { to: "/new", label: "记一笔" },
-  { to: "/characters", label: "角色" },
-  { to: "/categories", label: "分类" },
-  { to: "/stats", label: "统计" },
-  { to: "/news", label: "资讯" },
-  { to: "/import", label: "插件同步" },
-  { to: "/achievements", label: "成就" },
+type DesktopIconName = Parameters<typeof Icon>[0]["name"];
+
+interface DesktopNavItem {
+  to: string;
+  label: string;
+  icon: DesktopIconName;
+  end?: boolean;
+}
+
+const DESKTOP_NAV: DesktopNavItem[] = [
+  { to: "/", label: "账本", icon: "book", end: true },
+  { to: "/new", label: "记一笔", icon: "plus" },
+  { to: "/characters", label: "角色", icon: "users" },
+  { to: "/categories", label: "分类", icon: "folder" },
+  { to: "/stats", label: "统计", icon: "chart" },
+  { to: "/news", label: "资讯", icon: "news" },
+  { to: "/import", label: "插件同步", icon: "download" },
+  { to: "/achievements", label: "成就", icon: "trophy" },
+];
+
+const DESKTOP_ADMIN_NAV: DesktopNavItem[] = [
+  { to: "/admin/users", label: "用户管理", icon: "user" },
+  { to: "/admin/ledgers", label: "用户手帐", icon: "book" },
+  { to: "/admin/raids", label: "副本管理", icon: "calendar" },
+  { to: "/admin/categories", label: "系统分类", icon: "folder" },
 ];
 
 export function DesktopShell({ children }: { children: ReactNode }) {
@@ -21,7 +37,10 @@ export function DesktopShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [jumpKey, setJumpKey] = useState("");
+  const [jumpOpen, setJumpOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const jumpRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -34,17 +53,45 @@ export function DesktopShell({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("mousedown", handler);
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!jumpOpen) return;
+    const handler = (event: MouseEvent) => {
+      if (jumpRef.current && !jumpRef.current.contains(event.target as Node)) {
+        setJumpOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [jumpOpen]);
+
   const displayName = user?.nickname || user?.username || "冒险者";
-  const navItems =
-    user?.role === 1
-      ? [
-          ...DESKTOP_NAV,
-          { to: "/admin/users", label: "管理" },
-          { to: "/admin/ledgers", label: "用户手帐" },
-          { to: "/admin/raids", label: "副本" },
-          { to: "/admin/categories", label: "系统分类" },
-        ]
-      : DESKTOP_NAV;
+  const allNavItems =
+    user?.role === 1 ? [...DESKTOP_NAV, ...DESKTOP_ADMIN_NAV] : DESKTOP_NAV;
+  const navItems = allNavItems.filter((item) => !item.to.startsWith("/admin"));
+  const adminNavItems = allNavItems.filter((item) => item.to.startsWith("/admin"));
+  const currentItem = allNavItems
+    .filter((item) =>
+      item.end ? location.pathname === item.to : location.pathname.startsWith(item.to),
+    )
+    .sort((a, b) => b.to.length - a.to.length)[0];
+  const currentLabel =
+    currentItem?.label ??
+    (location.pathname.startsWith("/profile")
+      ? "个人资料"
+      : location.pathname.startsWith("/admin/ledgers/")
+        ? "用户手帐"
+        : "时光手帐");
+
+  const jumpMatches = allNavItems.filter((item) =>
+    jumpKey.trim() ? item.label.includes(jumpKey.trim()) : true,
+  );
+
+  const handleJump = (to: string) => {
+    setJumpKey("");
+    setJumpOpen(false);
+    navigate(to);
+  };
+
   const handleLogout = async () => {
     setMenuOpen(false);
     await logoutUser();
@@ -57,99 +104,175 @@ export function DesktopShell({ children }: { children: ReactNode }) {
     navigate(desktopToMobile(location.pathname));
   };
 
+  const renderNavLink = (item: DesktopNavItem) => (
+    <NavLink
+      key={item.to}
+      to={item.to}
+      end={item.end}
+      title={item.label}
+      className={({ isActive }) => `rail-btn ${isActive ? "active" : ""}`}
+    >
+      <Icon name={item.icon} size={18} />
+      <span>{item.label}</span>
+    </NavLink>
+  );
+
   return (
-    <div className="desktop-root">
-      <header className="desktop-header">
-        <div className="desktop-header-inner">
-          <div className="brand" onClick={() => navigate("/")} role="button" tabIndex={0}>
-            <img src={assetUrl("book.png")} alt="时光手帐" className="brand-icon" />
-            <div>
-              <div className="brand-title">时光手帐</div>
-              <div className="brand-sub">魔兽世界时光服 · 打团收支手帐</div>
-            </div>
-          </div>
-          <nav className="desktop-nav">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) => `desktop-nav-link ${isActive ? "active" : ""}`}
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-          <Link
-            className="desktop-download-btn"
-            to="/download"
-            title="查看插件使用说明并下载"
+    <div className="desktop-root desktop-shell">
+      <div className="desktop-window">
+        <header className="desktop-topbar">
+          <button
+            type="button"
+            className="topbar-back"
+            title="返回账本"
+            onClick={() => navigate("/")}
           >
-            <Icon name="download" size={15} />
-            插件下载
-          </Link>
-          <div className="user-menu" ref={menuRef}>
+            <Icon name="back" size={18} />
+          </button>
+          <div
+            className="topbar-brand"
+            onClick={() => navigate("/")}
+            role="button"
+            tabIndex={0}
+          >
+            <img src={assetUrl("book.png")} alt="时光手帐" className="topbar-brand-icon" />
+            <span className="topbar-brand-name">时光手帐</span>
+          </div>
+          <span className="topbar-current">{currentLabel}</span>
+          <div className="topbar-jump" ref={jumpRef}>
+            <Icon name="search" size={14} />
+            <input
+              value={jumpKey}
+              onChange={(event) => {
+                setJumpKey(event.target.value);
+                setJumpOpen(true);
+              }}
+              onFocus={() => setJumpOpen(true)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && jumpMatches.length > 0) {
+                  handleJump(jumpMatches[0].to);
+                }
+                if (event.key === "Escape") setJumpOpen(false);
+              }}
+              placeholder="搜索页面，快速跳转…"
+            />
+            {jumpOpen && jumpMatches.length > 0 && (
+              <div className="topbar-jump-panel">
+                {jumpMatches.map((item) => (
+                  <button
+                    key={item.to}
+                    type="button"
+                    onClick={() => handleJump(item.to)}
+                  >
+                    <Icon name={item.icon} size={14} />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="topbar-right">
+            <Link className="topbar-download" to="/download" title="查看插件使用说明并下载">
+              <Icon name="download" size={14} />
+              插件下载
+            </Link>
             <button
               type="button"
-              className="user-chip"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-expanded={menuOpen}
+              className="topbar-icon-btn"
+              title="切换至移动端"
+              onClick={switchMobile}
             >
-              <span className="avatar">{displayName.slice(0, 1).toUpperCase()}</span>
-              <span className="user-chip-text">
-                <span className="user-chip-name">{displayName}</span>
-                <span className="user-chip-sub">@{user?.username}</span>
-              </span>
-              <span className="multi-caret">▾</span>
+              <Icon name="switch" size={16} />
             </button>
-            {menuOpen && (
-              <div className="user-dropdown">
-                <div className="user-dropdown-head">
-                  <div className="user-dropdown-name">{displayName}</div>
-                  <div className="user-dropdown-email">{user?.email}</div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    navigate("/profile");
-                  }}
-                >
-                  <Icon name="user" size={16} />
-                  个人资料与密码
-                </button>
-                {user?.role === 1 && (
+            <div className="user-menu" ref={menuRef}>
+              <button
+                type="button"
+                className="user-chip"
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-expanded={menuOpen}
+              >
+                <span className="avatar">{displayName.slice(0, 1).toUpperCase()}</span>
+                <span className="user-chip-text">
+                  <span className="user-chip-name">{displayName}</span>
+                  <span className="user-chip-sub">@{user?.username}</span>
+                </span>
+                <span className="multi-caret">▾</span>
+              </button>
+              {menuOpen && (
+                <div className="user-dropdown">
+                  <div className="user-dropdown-head">
+                    <div className="user-dropdown-name">{displayName}</div>
+                    <div className="user-dropdown-email">{user?.email}</div>
+                  </div>
                   <button
                     type="button"
                     onClick={() => {
                       setMenuOpen(false);
-                      navigate("/admin/users");
+                      navigate("/profile");
                     }}
                   >
-                    <Icon name="folder" size={16} />
-                    管理后台
+                    <Icon name="user" size={16} />
+                    个人资料与密码
                   </button>
-                )}
-                <button type="button" onClick={switchMobile}>
-                  <Icon name="switch" size={16} />
-                  切换至移动端
-                </button>
-                <button type="button" className="danger" onClick={handleLogout}>
-                  <Icon name="logout" size={16} />
-                  退出登录
-                </button>
-              </div>
-            )}
+                  {user?.role === 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        navigate("/admin/users");
+                      }}
+                    >
+                      <Icon name="folder" size={16} />
+                      管理后台
+                    </button>
+                  )}
+                  <button type="button" onClick={switchMobile}>
+                    <Icon name="switch" size={16} />
+                    切换至移动端
+                  </button>
+                  <button type="button" className="danger" onClick={handleLogout}>
+                    <Icon name="logout" size={16} />
+                    退出登录
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
+        </header>
+
+        <div className="desktop-body">
+          <aside className="desktop-rail">
+            <div className="rail-group">{navItems.map(renderNavLink)}</div>
+            {adminNavItems.length > 0 && (
+              <>
+                <div className="rail-divider" />
+                <div className="rail-group">{adminNavItems.map(renderNavLink)}</div>
+              </>
+            )}
+            <div className="rail-spacer" />
+            <NavLink
+              to="/profile"
+              title="个人资料"
+              className={({ isActive }) => `rail-btn ${isActive ? "active" : ""}`}
+            >
+              <Icon name="user" size={18} />
+              <span>我的</span>
+            </NavLink>
+            <button type="button" className="rail-btn" title="切换移动端" onClick={switchMobile}>
+              <Icon name="switch" size={18} />
+              <span>移动端</span>
+            </button>
+          </aside>
+          <main className="desktop-main">{children}</main>
         </div>
-      </header>
-      <main className="desktop-main">{children}</main>
-      <footer className="desktop-footer">
-        <span>时光手帐 · 记录每一次冒险的荣耀与收获</span>
-        <button type="button" className="link-btn" onClick={switchMobile}>
-          切换至移动端页面
-        </button>
-      </footer>
+
+        <footer className="desktop-footer">
+          <span>时光手帐 · 记录每一次冒险的荣耀与收获</span>
+          <button type="button" className="link-btn" onClick={switchMobile}>
+            切换至移动端页面
+          </button>
+        </footer>
+      </div>
     </div>
   );
 }

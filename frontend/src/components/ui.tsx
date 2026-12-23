@@ -23,7 +23,9 @@ export function Icon({
     | "eye"
     | "eyeOff"
     | "trophy"
-    | "download";
+    | "download"
+    | "trendUp"
+    | "trendDown";
   size?: number;
 }) {
   const common = {
@@ -38,6 +40,20 @@ export function Icon({
     "aria-hidden": true,
   };
   switch (name) {
+    case "trendUp":
+      return (
+        <svg {...common}>
+          <path d="M3 17l6-6 4 4 8-8" />
+          <path d="M15 7h6v6" />
+        </svg>
+      );
+    case "trendDown":
+      return (
+        <svg {...common}>
+          <path d="M3 7l6 6 4-4 8 8" />
+          <path d="M15 17h6v-6" />
+        </svg>
+      );
     case "download":
       return (
         <svg {...common}>
