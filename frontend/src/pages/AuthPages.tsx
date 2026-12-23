@@ -54,7 +54,10 @@ function AuthFrame({
     <div className="desktop-root auth-stage">
       <div className="auth-shell">
         <div className="auth-visual">
-          <img src={assetUrl("book.png")} alt="时光手帐" className="auth-book" />
+          <div className="auth-visual-eyebrow">TIME LEDGER · 艾泽拉斯手帐</div>
+          <div className="auth-visual-art">
+            <img src={assetUrl("book.png")} alt="时光手帐" className="auth-book" />
+          </div>
           <div className="auth-visual-title">时光手帐</div>
           <div className="auth-visual-sub">把每一次打团的汗水与收获，都记在艾泽拉斯的星空下。</div>
           <ul className="auth-feature-list">
