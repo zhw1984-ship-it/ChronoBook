@@ -176,7 +176,7 @@ export function HomePage() {
     setListLoading(true);
     setListError("");
     transactionsApi
-      .list({ ...query, page, page_size: 20 })
+      .list({ ...query, page, page_size: 10 })
       .then((data) => {
         if (!active) return;
         setList(data);
@@ -673,6 +673,7 @@ export function HomePage() {
           />
         ) : (
           <>
+            <div className="table-scroll">
             <table className="data-table">
               <thead>
                 <tr>
@@ -758,6 +759,7 @@ export function HomePage() {
                 ))}
               </tbody>
             </table>
+            </div>
             <div className="table-footer">
               <div className="totals-group">
                 <span>
