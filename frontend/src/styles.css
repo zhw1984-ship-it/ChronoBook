@@ -12280,6 +12280,39 @@ a.m-news-card:active {
   font-size: 12px;
 }
 
+.desktop-root .news-gear-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #b9bcc4;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.desktop-root .news-gear-rank-badge.rank-1 {
+  color: #ff8a6b;
+  border-color: rgba(255, 122, 89, 0.4);
+  background: linear-gradient(180deg, rgba(255, 122, 89, 0.2), rgba(255, 122, 89, 0.05));
+}
+
+.desktop-root .news-gear-rank-badge.rank-2 {
+  color: #ffb36b;
+  border-color: rgba(255, 170, 90, 0.38);
+  background: linear-gradient(180deg, rgba(255, 170, 90, 0.18), rgba(255, 170, 90, 0.04));
+}
+
+.desktop-root .news-gear-rank-badge.rank-3 {
+  color: #f3cf6b;
+  border-color: rgba(243, 207, 107, 0.36);
+  background: linear-gradient(180deg, rgba(243, 207, 107, 0.18), rgba(243, 207, 107, 0.04));
+}
+
 .desktop-root .news-list-panel {
   padding: 13px 15px;
   overflow-x: auto;

@@ -47,6 +47,36 @@ GEAR_ICON_FALLBACK_BY_ITEM_ID = {
 GEAR_ICON_NAME_RE = re.compile(r"^[a-z0-9_]{1,80}$")
 P7_RAID_KEYWORDS = ("卡拉赞", "格鲁尔", "玛瑟里顿", "karazhan", "gruul", "magtheridon")
 P7_RAID_CODES = {"KZ", "KLZ", "KAR", "KARA", "KARAZHAN", "GRU", "GLR", "GRUUL", "MAG", "MAGTHERIDON"}
+P7_ARTICLE_URL = "https://mp.weixin.qq.com/s/zhYUvsLYR9FNIPoFn-I-RQ"
+P7_ARTICLE_SOURCE = "微信公众号 · 小冷 时光服P7物价排行"
+P7_ARTICLE_PUBLISHED_AT = "2026-12-19 19:27"
+P7_ARTICLE_DISCLAIMER = (
+    "数据整理自微信公众号「小冷」时光服 P7 物价排行（P7 开启约三周），"
+    "仅收录极品掉落与坐骑参考价，橙戒因成交波动过大未收录；仅供参考，非官方价格。"
+)
+P7_ARTICLE_P7_NOTE = (
+    "整理自微信公众号「小冷」时光服 P7 物价排行，涵盖卡拉赞、格鲁尔与玛瑟里顿"
+    "极品掉落及坐骑参考价；橙装升级类价格未计入，仅供参考，非官方价格。"
+)
+# 来源文章图片中的 P7 物价排行（按最新参考价从高到低）
+P7_ARTICLE_ITEMS: tuple[dict, ...] = (
+    {"name": "龙脊奖章", "raid": "GRUUL", "raid_name": "格鲁尔的巢穴", "median": 29000},
+    {"name": "传送门碎片", "raid": "KLZ", "raid_name": "卡拉赞", "median": 19000},
+    {"name": "埃兰裂片", "raid": "KLZ", "raid_name": "卡拉赞", "median": 17700},
+    {"name": "纯净能量之缕", "raid": "KLZ", "raid_name": "卡拉赞", "median": 17500},
+    {"name": "湮灭烈火", "raid": "MAG", "raid_name": "玛瑟里顿的巢穴", "median": 16000},
+    {"name": "扭曲虚空水晶", "raid": "KLZ", "raid_name": "卡拉赞", "median": 12000},
+    {"name": "皇家雷霆", "raid": "KLZ", "raid_name": "卡拉赞", "median": 11000},
+    {"name": "贞洁核心", "raid": "KLZ", "raid_name": "卡拉赞", "median": 10500},
+    {"name": "玛瑟里顿之眼", "raid": "MAG", "raid_name": "玛瑟里顿的巢穴", "median": 7600},
+    {"name": "炽热战马的缰绳", "raid": "KLZ", "raid_name": "卡拉赞", "median": 5100},
+    {"name": "博学者之袍", "raid": "KLZ", "raid_name": "卡拉赞", "median": 3600},
+    {"name": "地狱巫师之靴", "raid": "KLZ", "raid_name": "卡拉赞", "median": 3200},
+    {"name": "迦罗娜的徽记指环", "raid": "KLZ", "raid_name": "卡拉赞", "median": 2600},
+    {"name": "深渊巨刃", "raid": "MAG", "raid_name": "玛瑟里顿的巢穴", "median": 1250},
+    {"name": "血喉魔剑", "raid": "GRUUL", "raid_name": "格鲁尔的巢穴", "median": 1200},
+    {"name": "刀塔作战护腕", "raid": "GRUUL", "raid_name": "格鲁尔的巢穴", "median": 1100},
+)
 TIME_HISTORY_URL = "https://whysoeasytools.cn/data/game-commercial-index.json"
 HISTORY_MARKET_NAMES = {"time": "时光服", "infinite": "无限服"}
 GOLD_HISTORY_DISCLAIMER = "第三方市场参考价，样本有限，仅供参考，非暴雪官方汇率。"
@@ -675,21 +705,54 @@ def _is_p7_gear_row(row: dict) -> bool:
     return fb.upper() in P7_RAID_CODES
 
 
+def _article_p7_items() -> list[dict]:
+    items: list[dict] = []
+    for index, raw in enumerate(sorted(P7_ARTICLE_ITEMS, key=lambda x: -int(x["median"]))):
+        items.append(
+            {
+                "item_id": 970001 + index,
+                "name": raw["name"],
+                "icon": None,
+                "icon_url": None,
+                "raid": raw["raid"],
+                "raid_name": raw["raid_name"],
+                "difficulty": "",
+                "quality": "epic",
+                "bid": None,
+                "median": raw["median"],
+                "p75": None,
+                "n_raids": 0,
+                "is_p7": True,
+                "rank": index + 1,
+            }
+        )
+    return items
+
+
 def _fetch_titan_gear() -> dict:
-    query = urllib.parse.urlencode({"server": "", "faction": "all"})
-    text = _http_request(
-        f"{GEAR_RESERVE_API_URL}?{query}",
-        headers={
-            "Accept": "application/json",
-            "Referer": GEAR_SOURCE_URL,
-            "Origin": "https://gearinsight.cn",
-            "X-GI-Identity": "web:chronobook",
-        },
-    )
-    data = json.loads(text)
-    if not data.get("ok"):
-        raise RuntimeError(data.get("error") or "GearInsight 装备物价接口返回异常")
-    rows = data.get("rows") or []
+    data: dict = {}
+    rows: list = []
+    fetch_error: Exception | None = None
+    try:
+        query = urllib.parse.urlencode({"server": "", "faction": "all"})
+        text = _http_request(
+            f"{GEAR_RESERVE_API_URL}?{query}",
+            headers={
+                "Accept": "application/json",
+                "Referer": GEAR_SOURCE_URL,
+                "Origin": "https://gearinsight.cn",
+                "X-GI-Identity": "web:chronobook",
+            },
+        )
+        parsed = json.loads(text)
+        if not parsed.get("ok"):
+            raise RuntimeError(parsed.get("error") or "GearInsight 装备物价接口返回异常")
+        data = parsed
+        rows = data.get("rows") or []
+    except Exception as exc:  # noqa: BLE001 - 接口异常时回退到社区物价排行
+        fetch_error = exc
+        logger.warning("GearInsight 装备物价拉取失败，尝试使用社区物价排行: %s", exc)
+
     items: list[dict] = []
     p7_rows = 0
     p7_raids: set[str] = set()
@@ -723,8 +786,46 @@ def _fetch_titan_gear() -> dict:
         items.append(item)
         if is_p7:
             p7_items.append(item)
+
+    article_mode = False
+    if not p7_items:
+        article_items = _article_p7_items()
+        if article_items:
+            article_mode = True
+            p7_items = article_items
+            items = list(article_items)
+            p7_rows = len(article_items)
+            p7_raids = {item["raid_name"] for item in article_items}
     if not items:
+        if fetch_error is not None:
+            raise RuntimeError(f"GearInsight 暂无公开装备参考价：{fetch_error}")
         raise RuntimeError("GearInsight 暂无公开装备参考价")
+
+    if article_mode:
+        return {
+            "category": "titan_gear",
+            "data_mode": "article_ranking",
+            "source": P7_ARTICLE_SOURCE,
+            "source_url": P7_ARTICLE_URL,
+            "price_basis": "G团最新参考价（社区物价排行）",
+            "source_updated_at": P7_ARTICLE_PUBLISHED_AT,
+            "history_days": 0,
+            "servers": data.get("servers") or [],
+            "sample_total": len(p7_items),
+            "locked_count": 0,
+            "preview_count": len(p7_items),
+            "disclaimer": P7_ARTICLE_DISCLAIMER,
+            "p7": {
+                "status": "ready",
+                "detected": True,
+                "available": True,
+                "sample_total": len(p7_items),
+                "priced_count": len(p7_items),
+                "raids": sorted(p7_raids),
+                "note": P7_ARTICLE_P7_NOTE,
+            },
+            "items": items,
+        }
 
     if p7_items:
         p7_status = "ready"
@@ -746,6 +847,7 @@ def _fetch_titan_gear() -> dict:
         )
     return {
         "category": "titan_gear",
+        "data_mode": "gearinsight",
         "source": "GearInsight 时光服 G团物价",
         "source_url": GEAR_SOURCE_URL,
         "price_basis": "G团成交中位数（公开预览）",
@@ -982,10 +1084,16 @@ def refresh_news(db: Session, admin_id: int, ip: str | None = None) -> NewsRefre
             gear_title = (
                 f"时光服P7装备参考价：{top_item['name']} {int(top_item['median'])} 金"
             )
-            gear_summary = (
-                f"P7阶段G团成交中位价（公开预览）：{top_text}；"
-                f"第三方社区上报数据，仅供参考，非官方价格。"
-            )
+            if gear_payload.get("data_mode") == "article_ranking":
+                gear_summary = (
+                    f"整理自微信公众号「小冷」时光服P7物价排行：{top_text}等"
+                    f"{len(p7_items)}件装备参考价；仅供参考，非官方价格。"
+                )
+            else:
+                gear_summary = (
+                    f"P7阶段G团成交中位价（公开预览）：{top_text}；"
+                    f"第三方社区上报数据，仅供参考，非官方价格。"
+                )
         elif p7_info.get("status") == "pending":
             gear_title = "时光服P7装备参考价：样本积累中"
             gear_summary = (
@@ -1007,8 +1115,8 @@ def refresh_news(db: Session, admin_id: int, ip: str | None = None) -> NewsRefre
             kind=3,
             title=gear_title[:200],
             summary=gear_summary,
-            url=GEAR_SOURCE_URL,
-            source_name=GEAR_SOURCE_NAME,
+            url=gear_payload.get("source_url") or GEAR_SOURCE_URL,
+            source_name=str(gear_payload.get("source") or GEAR_SOURCE_NAME)[:64],
             payload=gear_payload,
             published_at=now,
             now=now,

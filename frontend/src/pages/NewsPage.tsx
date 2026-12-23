@@ -298,8 +298,11 @@ function GearPriceCard({ payload }: { payload: GearPricePayload }) {
   const p7Status = payload.p7?.status ?? "empty";
   const showP7 = Boolean(payload.p7?.available && p7Items.length > 0);
   const displayItems = showP7 ? p7Items : payload.items;
+  const isArticleRanking = payload.data_mode === "article_ranking";
   const p7Badge = showP7
-    ? "P7 已检测到样本"
+    ? isArticleRanking
+      ? "P7 物价排行"
+      : "P7 已检测到样本"
     : p7Status === "pending"
       ? "P7 样本积累中"
       : "暂无 P7 样本";
@@ -312,8 +315,10 @@ function GearPriceCard({ payload }: { payload: GearPricePayload }) {
         <div>
           <div className="news-gold-market">时光服装备参考价</div>
           <div className="news-gold-meta">
-            {payload.price_basis} · 数据时间 {payload.source_updated_at ?? "—"} · 公开预览{" "}
-            {payload.items.length} / {payload.sample_total} 件
+            {payload.price_basis} · 数据时间 {payload.source_updated_at ?? "—"} ·{" "}
+            {isArticleRanking
+              ? `收录 ${displayItems.length} 件`
+              : `公开预览 ${payload.items.length} / ${payload.sample_total} 件`}
           </div>
         </div>
         <span className="badge badge-gold">装备行情</span>
@@ -325,54 +330,96 @@ function GearPriceCard({ payload }: { payload: GearPricePayload }) {
       <div className="news-gear-disclaimer">
         <strong>仅供参考</strong>
         <span>
-          {payload.disclaimer}公开接口仅展示部分样本，完整榜单以来源页面为准。
+          {payload.disclaimer}
+          {isArticleRanking ? "" : "公开接口仅展示部分样本，完整榜单以来源页面为准。"}
         </span>
       </div>
-      <table className="data-table news-gear-table">
-        <thead>
-          <tr>
-            <th>装备</th>
-            <th>团本 / 难度</th>
-            <th className="num">建议起拍</th>
-            <th className="num">成交中位</th>
-            <th className="num">P75</th>
-            <th className="num">样本团数</th>
-          </tr>
-        </thead>
-        <tbody>
-          {displayItems.map((item) => (
-            <tr key={item.item_id}>
-              <td>
-                <div className="news-gear-item-cell">
-                  <GearIcon
-                    iconUrl={item.icon_url}
-                    name={item.name}
-                    quality={item.quality}
-                    size={28}
-                  />
-                  <span className={`news-gear-quality ${item.quality}`}>{item.name}</span>
-                  {item.is_p7 && <span className="news-p7-tag">P7</span>}
-                </div>
-              </td>
-              <td>
-                {item.raid_name}
-                {item.difficulty ? ` · ${item.difficulty}` : ""}
-              </td>
-              <td className="num">{formatGearGold(item.bid)}</td>
-              <td className="num">
-                <strong>{formatGearGold(item.median)}</strong>
-              </td>
-              <td className="num">{formatGearGold(item.p75)}</td>
-              <td className="num">{item.n_raids}</td>
+      {isArticleRanking ? (
+        <table className="data-table news-gear-table news-gear-ranking-table">
+          <thead>
+            <tr>
+              <th style={{ width: 82 }}>排名</th>
+              <th>装备</th>
+              <th>团本</th>
+              <th className="num">最新参考价</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {displayItems.map((item, index) => (
+              <tr key={item.item_id}>
+                <td>
+                  <span className={`news-gear-rank-badge rank-${index + 1}`}>
+                    No.{index + 1}
+                  </span>
+                </td>
+                <td>
+                  <div className="news-gear-item-cell">
+                    <GearIcon
+                      iconUrl={item.icon_url}
+                      name={item.name}
+                      quality={item.quality}
+                      size={28}
+                    />
+                    <span className={`news-gear-quality ${item.quality}`}>{item.name}</span>
+                  </div>
+                </td>
+                <td>{item.raid_name}</td>
+                <td className="num">
+                  <strong>{formatGearGold(item.median)}</strong>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <table className="data-table news-gear-table">
+          <thead>
+            <tr>
+              <th>装备</th>
+              <th>团本 / 难度</th>
+              <th className="num">建议起拍</th>
+              <th className="num">成交中位</th>
+              <th className="num">P75</th>
+              <th className="num">样本团数</th>
+            </tr>
+          </thead>
+          <tbody>
+            {displayItems.map((item) => (
+              <tr key={item.item_id}>
+                <td>
+                  <div className="news-gear-item-cell">
+                    <GearIcon
+                      iconUrl={item.icon_url}
+                      name={item.name}
+                      quality={item.quality}
+                      size={28}
+                    />
+                    <span className={`news-gear-quality ${item.quality}`}>{item.name}</span>
+                    {item.is_p7 && <span className="news-p7-tag">P7</span>}
+                  </div>
+                </td>
+                <td>
+                  {item.raid_name}
+                  {item.difficulty ? ` · ${item.difficulty}` : ""}
+                </td>
+                <td className="num">{formatGearGold(item.bid)}</td>
+                <td className="num">
+                  <strong>{formatGearGold(item.median)}</strong>
+                </td>
+                <td className="num">{formatGearGold(item.p75)}</td>
+                <td className="num">{item.n_raids}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <div className="news-gold-foot">
-        {showP7
-          ? "当前展示 P7 阶段检测到的公开样本 · "
-          : "当前展示历史阶段公开预览样本 · "}
-        来源：{payload.source} · 第三方社区上报数据，仅供参考，非官方价格
+        {isArticleRanking
+          ? `当前展示 P7 阶段社区物价排行 · 共 ${displayItems.length} 件 · `
+          : showP7
+            ? "当前展示 P7 阶段检测到的公开样本 · "
+            : "当前展示历史阶段公开预览样本 · "}
+        来源：{payload.source} · 仅供参考，非官方价格
       </div>
     </div>
   );
@@ -505,7 +552,7 @@ export function NewsPage() {
           {gearPayload ? "、1 条装备行情" : ""}
         </span>
         <span className="news-source-note">
-          资讯来源：魔兽世界国服官网 · 金价来源：7881 公开报价 · 装备参考价来源：GearInsight（第三方数据，仅供参考）
+          资讯来源：魔兽世界国服官网 · 金价来源：7881 公开报价 · 装备参考价来源：GearInsight / 社区物价排行（第三方数据，仅供参考）
         </span>
       </div>
 
@@ -549,7 +596,7 @@ export function NewsPage() {
                   装备价格参考
                   <span className="news-gear-warn">仅供参考</span>
                 </h2>
-                <p>自动检测 P7 阶段（卡拉赞 / 格鲁尔 / 玛瑟里顿）公开 G 团成交样本，暂无样本时展示历史阶段参考价，非官方价格。</p>
+                <p>整理 P7 阶段（卡拉赞 / 格鲁尔 / 玛瑟里顿）装备参考价，来源为公开 G 团成交样本与社区物价排行，非官方价格。</p>
               </div>
             </div>
             {gearPayload ? (

@@ -542,6 +542,7 @@ export interface GearP7Status {
 
 export interface GearPricePayload {
   category: string;
+  data_mode?: "article_ranking" | "gearinsight" | string;
   source: string;
   source_url: string;
   price_basis: string;

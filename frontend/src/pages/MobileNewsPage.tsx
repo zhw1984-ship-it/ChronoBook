@@ -261,8 +261,11 @@ function MobileGearCard({ payload }: { payload: GearPricePayload }) {
   const p7Status = payload.p7?.status ?? "empty";
   const showP7 = Boolean(payload.p7?.available && p7Items.length > 0);
   const displayItems = showP7 ? p7Items : payload.items;
+  const isArticleRanking = payload.data_mode === "article_ranking";
   const p7Badge = showP7
-    ? "P7 已检测到样本"
+    ? isArticleRanking
+      ? "P7 物价排行"
+      : "P7 已检测到样本"
     : p7Status === "pending"
       ? "P7 样本积累中"
       : "暂无 P7 样本";
@@ -301,27 +304,34 @@ function MobileGearCard({ payload }: { payload: GearPricePayload }) {
                   size={24}
                 />
                 <span className="m-gear-name">{item.name}</span>
-                {item.is_p7 && <span className="m-p7-tag">P7</span>}
+                {item.is_p7 && !isArticleRanking && <span className="m-p7-tag">P7</span>}
               </div>
               <div className="m-gear-item-meta">
                 {item.raid_name}
-                {item.difficulty ? ` · ${item.difficulty}` : ""} · 样本 {item.n_raids} 团
+                {item.difficulty ? ` · ${item.difficulty}` : ""}
+                {isArticleRanking ? "" : ` · 样本 ${item.n_raids} 团`}
               </div>
             </div>
             <div className="m-gear-item-price">
               <strong>{formatGearGold(item.median)}</strong>
-              <span>成交中位</span>
+              <span>{isArticleRanking ? "参考价" : "成交中位"}</span>
             </div>
-            <div className="m-gear-item-sub">
-              <span>建议起拍 {formatGearGold(item.bid)}</span>
-              <span>P75 {formatGearGold(item.p75)}</span>
-            </div>
+            {!isArticleRanking && (
+              <div className="m-gear-item-sub">
+                <span>建议起拍 {formatGearGold(item.bid)}</span>
+                <span>P75 {formatGearGold(item.p75)}</span>
+              </div>
+            )}
           </div>
         ))}
       </div>
       <div className="m-gear-foot">
-        {showP7 ? "当前展示 P7 阶段检测到的公开样本" : "当前展示历史阶段公开预览样本"} ·
-        汇总 {payload.sample_total} 件 · 完整数据以来源为准
+        {isArticleRanking
+          ? `当前展示 P7 阶段社区物价排行 · 共 ${displayItems.length} 件`
+          : showP7
+            ? "当前展示 P7 阶段检测到的公开样本"
+            : "当前展示历史阶段公开预览样本"}
+        · 完整数据以来源为准
       </div>
     </div>
   );
@@ -407,6 +417,7 @@ export function MobileNewsPage() {
         </div>
         <h1>艾泽拉斯资讯</h1>
         <p>暴雪国服官网要闻、金币行情与装备参考价，一页掌握</p>
+
         <div className="m-news-hero-meta">
           <span>
             更新于{" "}
