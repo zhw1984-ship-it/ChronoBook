@@ -11883,18 +11883,35 @@ a.m-news-card:active {
 .desktop-root .news-table tbody td {
   padding: 9px 10px;
   font-size: 12px;
+  white-space: normal;
+  vertical-align: top;
 }
 
 .desktop-root .news-row-title {
   font-size: 13px;
   line-height: 1.45;
   margin-bottom: 3px;
+  white-space: normal;
+  overflow: visible;
+  word-break: break-word;
+}
+
+.desktop-root .news-row-title a {
+  display: inline;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .desktop-root .news-row-summary {
   font-size: 11.5px;
-  line-height: 1.55;
-  margin-bottom: 3px;
+  line-height: 1.6;
+  margin-bottom: 2px;
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .desktop-root .news-row-meta {
