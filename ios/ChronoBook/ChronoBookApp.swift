@@ -1,8 +1,8 @@
 import SwiftUI
 import WebKit
 
-// 线上移动端入口；域名备案通过后可切换为 https://zhangsw.com.cn/chronobook/
-private let kStartURL = URL(string: "http://123.56.158.122/chronobook/")!
+// 线上移动端入口
+private let kStartURL = URL(string: "https://zhangsw.com.cn/chronobook/")!
 private let kBackgroundColor = UIColor(red: 0.05, green: 0.05, blue: 0.06, alpha: 1)
 private let kAttachmentExtensions: Set<String> = ["zip", "exe", "command", "bat", "txt"]
 
