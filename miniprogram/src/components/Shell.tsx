@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { View, Text } from "@tarojs/components";
-import Taro from "@tarojs/taro";
+import Taro, { useShareAppMessage, useShareTimeline } from "@tarojs/taro";
+import { SHARE_IMAGE, SHARE_PATH, SHARE_TITLE } from "../share";
 import { Icon, type IconName } from "./ui";
 
 const NAV_ITEMS: Array<{
@@ -47,6 +48,17 @@ export function MobileShell({
   showNav?: boolean;
 }) {
   const route = currentRoutePath();
+
+  useShareAppMessage(() => ({
+    title: SHARE_TITLE,
+    path: SHARE_PATH,
+    imageUrl: SHARE_IMAGE,
+  }));
+  useShareTimeline(() => ({
+    title: SHARE_TITLE,
+    query: "",
+    imageUrl: SHARE_IMAGE,
+  }));
 
   const go = (item: (typeof NAV_ITEMS)[number]) => {
     if (item.key === "new") {

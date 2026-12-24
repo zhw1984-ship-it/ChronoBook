@@ -1,11 +1,22 @@
 import { useEffect, useState } from "react";
 import { View, Text, Input, Image, Button } from "@tarojs/components";
-import Taro from "@tarojs/taro";
+import Taro, { useShareAppMessage, useShareTimeline } from "@tarojs/taro";
 import { ApiError, authApi } from "../../api";
+import { SHARE_IMAGE, SHARE_PATH, SHARE_TITLE } from "../../share";
 import { useAuth, useToast } from "../../auth";
 import bookPng from "../../assets/book.png";
 
 export default function RegisterPage() {
+  useShareAppMessage(() => ({
+    title: SHARE_TITLE,
+    path: SHARE_PATH,
+    imageUrl: SHARE_IMAGE,
+  }));
+  useShareTimeline(() => ({
+    title: SHARE_TITLE,
+    query: "",
+    imageUrl: SHARE_IMAGE,
+  }));
   const { user, loading, loginUser } = useAuth();
   const { showToast } = useToast();
   const [username, setUsername] = useState("");
