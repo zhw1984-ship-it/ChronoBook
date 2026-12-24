@@ -37,7 +37,7 @@ export default function RegisterPage() {
     if (submitting) return;
     setError("");
     if (!agreed) {
-      setError("请先阅读并同意用户协议与隐私说明");
+      setError("请先阅读并同意用户协议与隐私政策");
       return;
     }
     if (password !== confirmPassword) {
@@ -125,7 +125,29 @@ export default function RegisterPage() {
               <View className={`cb-check ${agreed ? "checked" : ""}`}>
                 {agreed && <Text>✓</Text>}
               </View>
-              <Text>我已阅读并同意《用户协议》与《隐私说明》，仅用于个人打团记账</Text>
+              <View className="legal-agree-text">
+                <Text>我已阅读并同意</Text>
+                <Text
+                  className="legal-inline-link"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void Taro.navigateTo({ url: "/pages/terms/index" });
+                  }}
+                >
+                  《用户协议》
+                </Text>
+                <Text>与</Text>
+                <Text
+                  className="legal-inline-link"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void Taro.navigateTo({ url: "/pages/privacy/index" });
+                  }}
+                >
+                  《隐私政策》
+                </Text>
+                <Text>，仅用于个人打团记账</Text>
+              </View>
             </View>
             {error && <View className="form-error">{error}</View>}
             <Button

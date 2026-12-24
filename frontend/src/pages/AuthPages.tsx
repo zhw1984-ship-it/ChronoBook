@@ -292,7 +292,7 @@ export function RegisterPage() {
     event.preventDefault();
     setError("");
     if (!agreed) {
-      setError("请先阅读并同意用户协议与隐私说明");
+      setError("请先阅读并同意用户协议与隐私政策");
       return;
     }
     if (password !== confirmPassword) {
@@ -377,14 +377,34 @@ export function RegisterPage() {
             />
           </label>
         </div>
-        <label className="checkbox-row">
+        <div className="checkbox-row">
           <input
             type="checkbox"
             checked={agreed}
             onChange={(event) => setAgreed(event.target.checked)}
           />
-          <span>我已阅读并同意《用户协议》与《隐私说明》，仅用于个人打团记账</span>
-        </label>
+          <span>
+            我已阅读并同意
+            <Link
+              className="auth-legal-link"
+              to={mobile ? "/m/terms" : "/terms"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              《用户协议》
+            </Link>
+            与
+            <Link
+              className="auth-legal-link"
+              to={mobile ? "/m/privacy" : "/privacy"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              《隐私政策》
+            </Link>
+            ，仅用于个人打团记账
+          </span>
+        </div>
         {error && <div className="form-error">{error}</div>}
         <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
           {submitting ? "正在创建…" : "注册并进入手帐"}

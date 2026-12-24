@@ -3,6 +3,8 @@ export default defineAppConfig({
     "pages/login/index",
     "pages/register/index",
     "pages/forgot-password/index",
+    "pages/terms/index",
+    "pages/privacy/index",
     "pages/home/index",
     "pages/new/index",
     "pages/new-mode/index",

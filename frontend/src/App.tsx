@@ -12,6 +12,7 @@ import { HomePage } from "./pages/HomePage";
 import { NewTransactionPage } from "./pages/NewTransactionPage";
 import { NewsPage } from "./pages/NewsPage";
 import { ForgotPasswordPage, LoginPage, RegisterPage } from "./pages/AuthPages";
+import { PrivacyPolicyPage, UserAgreementPage } from "./pages/LegalPages";
 import {
   MobileAchievementsPage,
   MobileCategoriesPage,
@@ -56,6 +57,10 @@ export default function App() {
       <Route path="/m/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/m/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/terms" element={<UserAgreementPage />} />
+      <Route path="/privacy" element={<PrivacyPolicyPage />} />
+      <Route path="/m/terms" element={<UserAgreementPage />} />
+      <Route path="/m/privacy" element={<PrivacyPolicyPage />} />
 
       <Route path="/" element={<HomeEntry />} />
       <Route
