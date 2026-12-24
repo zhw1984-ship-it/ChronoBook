@@ -9,10 +9,6 @@ import type {
   PersonalStats,
   RaidInstance,
   DailyLedgerGroupList,
-  GoldHistoryResponse,
-  NewsItem,
-  NewsListResponse,
-  NewsRefreshResponse,
   RaidLedgerGroupList,
   Transaction,
   TransactionBatchResponse,
@@ -348,20 +344,4 @@ export const raidInstancesApi = {
 
 export const achievementsApi = {
   me: () => request<AchievementSummary>("/achievements/me"),
-};
-
-export const newsApi = {
-  list: () => request<NewsListResponse>("/news"),
-  goldHistory: (market: string, days = 30) =>
-    request<GoldHistoryResponse>(
-      `/news/gold-history?market=${encodeURIComponent(market)}&days=${days}`,
-    ),
-  get: (id: number) => request<NewsItem>(`/news/${id}`),
-  banners: () => request<NewsItem[]>("/news/banners"),
-  refresh: () => request<NewsRefreshResponse>("/news/refresh", { method: "POST" }),
-  updateDisplay: (id: number, payload: { is_pinned?: number; is_banner?: number }) =>
-    request<NewsItem>(`/news/${id}/display`, {
-      method: "PATCH",
-      body: payload,
-    }),
 };

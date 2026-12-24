@@ -14,11 +14,11 @@ const NAV_ITEMS: Array<{
 }> = [
   { key: "home", url: "/pages/home/index", match: "pages/home/index", label: "账本", icon: "book", reLaunch: true },
   {
-    key: "news",
-    url: "/pages/news/index",
-    match: "pages/news/index",
-    label: "资讯",
-    icon: "news",
+    key: "characters",
+    url: "/pages/characters/index",
+    match: "pages/characters/index",
+    label: "角色",
+    icon: "users",
     reLaunch: true,
   },
   {

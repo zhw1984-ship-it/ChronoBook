@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { Button, Swiper, SwiperItem, Text, View } from "@tarojs/components";
+import { Button, Text, View } from "@tarojs/components";
 import Taro, { useDidShow } from "@tarojs/taro";
 import {
   ApiError,
   apiAssetUrl,
   dashboardApi,
-  newsApi,
   transactionsApi,
 } from "../../api";
 import { RequireAuth, useToast } from "../../auth";
@@ -15,7 +14,6 @@ import { EmptyState, LoadingBlock, RemoteImage, Segmented } from "../../componen
 import type {
   DailyLedgerGroupList,
   DashboardOverview,
-  NewsItem,
   RaidLedgerGroupList,
 } from "../../types";
 import {
@@ -32,32 +30,8 @@ function HomeContent() {
   const [dailyGroups, setDailyGroups] = useState<DailyLedgerGroupList | null>(null);
   const [raidTab, setRaidTab] = useState<"all" | "cd">("all");
   const [dailyTab, setDailyTab] = useState<"all" | "cd">("all");
-  const [banners, setBanners] = useState<NewsItem[]>([]);
-  const [bannerIndex, setBannerIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    newsApi
-      .banners()
-      .then((data) => {
-        if (active) setBanners(data);
-      })
-      .catch(() => {
-        // 首页 Banner 加载失败时不影响账本主流程
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    setBannerIndex((current) => {
-      if (banners.length === 0) return 0;
-      return Math.min(current, banners.length - 1);
-    });
-  }, [banners.length]);
 
   useDidShow(() => {
     dashboardApi
@@ -98,18 +72,6 @@ function HomeContent() {
   const raidItems = raidGroups?.items ?? [];
   const dailyItems = dailyGroups?.items ?? [];
 
-  const goNews = () => {
-    void Taro.reLaunch({ url: "/pages/news/index" });
-  };
-
-  const handleBannerOpen = (item: NewsItem) => {
-    if (item.kind === 1) {
-      void Taro.navigateTo({ url: `/pages/news-detail/index?id=${item.id}` });
-      return;
-    }
-    goNews();
-  };
-
   return (
     <MobileShell>
       <View className="m-home-head">
@@ -119,7 +81,7 @@ function HomeContent() {
         </View>
         <View
           className="m-home-char"
-          onClick={() => void Taro.navigateTo({ url: "/pages/characters/index" })}
+          onClick={() => void Taro.reLaunch({ url: "/pages/characters/index" })}
         >
           {overview?.default_character ? (
             <>
@@ -143,77 +105,6 @@ function HomeContent() {
           )}
         </View>
       </View>
-
-      {banners.length > 0 && (
-        <View className="m-home-news">
-          <View className="m-home-news-stage">
-            <View className="m-home-news-viewport">
-              <Swiper
-                className="m-home-news-swiper"
-                current={bannerIndex}
-                onChange={(event) => setBannerIndex(event.detail.current)}
-              >
-                {banners.map((item) => (
-                  <SwiperItem key={item.id} className="m-home-news-swiper-item">
-                    <View className="m-home-news-slide">
-                      <View
-                        className="m-home-news-main"
-                        onClick={() => handleBannerOpen(item)}
-                      >
-                        <View className="m-home-news-top">
-                          <Text
-                            className={`m-home-news-kind ${item.kind === 1 ? "news" : "gold"}`}
-                          >
-                            {item.kind_name}
-                          </Text>
-                          <Text className="m-home-news-source">{item.source_name}</Text>
-                        </View>
-                        <View className="m-home-news-title">
-                          <Text>{item.title}</Text>
-                        </View>
-                        {item.summary && (
-                          <View className="m-home-news-summary">
-                            <Text>{item.summary}</Text>
-                          </View>
-                        )}
-                      </View>
-                      <View className="m-home-news-foot">
-                        <Text className="m-home-news-date">
-                          {item.kind === 2
-                            ? "实时行情"
-                            : item.published_at
-                              ? item.published_at.slice(0, 10)
-                              : "查看详情"}
-                        </Text>
-                        <View
-                          className="m-home-news-all"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            goNews();
-                          }}
-                        >
-                          <Text>全部资讯 ›</Text>
-                        </View>
-                      </View>
-                    </View>
-                  </SwiperItem>
-                ))}
-              </Swiper>
-              {banners.length > 1 && (
-                <View className="m-home-news-dots">
-                  {banners.map((item, index) => (
-                    <View
-                      key={item.id}
-                      className={`m-home-news-dot ${index === bannerIndex ? "active" : ""}`}
-                      onClick={() => setBannerIndex(index)}
-                    />
-                  ))}
-                </View>
-              )}
-            </View>
-          </View>
-        </View>
-      )}
 
       <View className="m-overview-grid">
         <View className="m-overview-card income">
