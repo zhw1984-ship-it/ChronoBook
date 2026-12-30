@@ -13051,7 +13051,8 @@ a.m-news-card:active {
   line-height: 1.5;
 }
 
-.m-lucky-quota-empty button {
+.m-lucky-quota-empty button,
+.m-lucky-result-empty button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -13067,6 +13068,24 @@ a.m-news-card:active {
   white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.m-lucky-result-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px dashed rgba(245, 196, 81, 0.3);
+  background: rgba(240, 178, 58, 0.06);
+}
+
+.m-lucky-result-empty span {
+  color: #d7b97c;
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 .m-lucky-section {

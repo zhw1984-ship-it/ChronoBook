@@ -231,9 +231,12 @@ export function MobileLuckyPage() {
           disabled={!canDraw}
           onClick={startDraw}
         >
-          {drawing ? "抽签中…" : "抽一签（消耗 1 次）"}
+          {drawing
+            ? "抽签中…"
+            : quota
+              ? `抽一签（可抽 ${quota.remaining_chances} 次）`
+              : "抽一签"}
         </button>
-        <p className="m-lucky-tip">每人每天 3 次机会，每记一笔账额外 +1 次</p>
       </div>
     </MobileShell>
   );
@@ -324,10 +327,26 @@ export function MobileLuckyResultPage() {
   const stateResult = (location.state as StoredResult | null) ?? null;
   const data = stateResult ?? readStoredResult();
   const [result] = useState<StoredResult | null>(data);
+  const [quota, setQuota] = useState<LuckyQuota | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    luckyApi
+      .getQuota()
+      .then((data) => {
+        if (active) setQuota(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   if (!result) {
     return <Navigate to="/m/lucky" replace />;
   }
+
+  const noChance = !!quota && quota.remaining_chances <= 0;
 
   const { character, result: draw } = result;
   const legendary = draw.gear.quality === "传说";
@@ -377,10 +396,19 @@ export function MobileLuckyResultPage() {
         <button
           type="button"
           className="m-lucky-draw-btn"
+          disabled={!quota || noChance}
           onClick={() => navigate("/m/lucky", { replace: true })}
         >
-          再抽一签
+          {quota ? `再抽一签（可抽 ${quota.remaining_chances} 次）` : "再抽一签"}
         </button>
+        {noChance && (
+          <div className="m-lucky-result-empty">
+            <span>今日次数已用完，每记一笔账可 +1 次机会</span>
+            <button type="button" onClick={() => navigate("/m/new")}>
+              去记一笔
+            </button>
+          </div>
+        )}
         <button
           type="button"
           className="m-lucky-back-btn"

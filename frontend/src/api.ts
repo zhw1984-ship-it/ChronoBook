@@ -411,7 +411,7 @@ export const newsApi = {
 };
 
 export const luckyApi = {
-  getQuota: () => request<LuckyQuota>("/lucky/quota"),
+  getQuota: () => request<LuckyQuota>("/lucky/quota", { cache: "no-store" }),
   draw: () => request<LuckyQuota>("/lucky/draw", { method: "POST" }),
 };
 
