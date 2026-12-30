@@ -71,7 +71,6 @@ import {
   GAME_CLASSES,
   RANGE_PRESET_LABELS,
   apiAssetUrl,
-  assetUrl,
   factionLabel,
   formatDate,
   formatDateTime,
@@ -285,12 +284,6 @@ export function MobileHomePage() {
           <span className="m-lucky-banner-sub">选角色上香 · 领本职业欧皇装备 + 橙装寄语</span>
         </span>
         <span className="m-lucky-banner-side">
-          <img
-            className="m-lucky-banner-img"
-            src={assetUrl("lucky/panda-incense.jpg")}
-            alt="熊猫烧香"
-            draggable={false}
-          />
           <span className="m-lucky-banner-go">去抽签 ›</span>
         </span>
       </button>
