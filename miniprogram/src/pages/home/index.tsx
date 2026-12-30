@@ -106,6 +106,21 @@ function HomeContent() {
         </View>
       </View>
 
+      <View
+        className="m-lucky-banner"
+        onClick={() => void Taro.navigateTo({ url: "/pkgLucky/pages/lucky/index" })}
+      >
+        <View className="m-lucky-banner-glow" />
+        <View className="m-lucky-banner-text">
+          <Text className="m-lucky-banner-tag">2027 · 游戏运抽签</Text>
+          <Text className="m-lucky-banner-title">抽一签看看 2027 年的游戏运</Text>
+          <Text className="m-lucky-banner-sub">选角色上香 · 领本职业欧皇装备 + 橙装寄语</Text>
+        </View>
+        <View className="m-lucky-banner-side">
+          <Text className="m-lucky-banner-go">去抽签 ›</Text>
+        </View>
+      </View>
+
       <View className="m-overview-grid">
         <View className="m-overview-card income">
           <View className="m-overview-label">

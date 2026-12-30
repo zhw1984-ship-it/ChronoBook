@@ -8131,3 +8131,932 @@ textarea.input {
   line-height: 1.85;
   color: #d5d7db;
 }
+
+/* 抽一签 · 2027 游戏运签 */
+.m-lucky-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 88px;
+  padding: 13px 14px 13px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(245, 196, 81, 0.42);
+  background:
+    radial-gradient(170px 120px at 94% 16%, rgba(240, 178, 58, 0.32), transparent 70%),
+    radial-gradient(180px 130px at 0% 100%, rgba(61, 155, 255, 0.18), transparent 72%),
+    linear-gradient(135deg, #241a0c 0%, #14161b 52%, #0a0e16 100%);
+  box-shadow:
+    0 16px 30px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.m-lucky-banner-glow {
+  position: absolute;
+  right: -26px;
+  top: -34px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 178, 58, 0.32), transparent 68%);
+  pointer-events: none;
+}
+
+.m-lucky-banner-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.m-lucky-banner-tag {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(245, 196, 81, 0.5);
+  background: rgba(240, 178, 58, 0.16);
+  color: #f5c451;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.m-lucky-banner-title {
+  display: block;
+  color: #ffe9b0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.m-lucky-banner-sub {
+  display: block;
+  color: #b9bcc4;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.m-lucky-banner-side {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.m-lucky-banner-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 196, 81, 0.5);
+  background: linear-gradient(135deg, rgba(240, 178, 58, 0.24), rgba(240, 178, 58, 0.08));
+  color: #f5c451;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 0 14px rgba(240, 178, 58, 0.18);
+}
+
+.m-lucky-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(245, 196, 81, 0.34);
+  background:
+    radial-gradient(180px 140px at 100% 0%, rgba(240, 178, 58, 0.24), transparent 70%),
+    linear-gradient(148deg, #211a0f 0%, #14161b 52%, #0a0f18 100%);
+  box-shadow:
+    0 16px 30px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.m-lucky-hero-glow {
+  position: absolute;
+  right: -30px;
+  bottom: -40px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(61, 155, 255, 0.18), transparent 70%);
+  pointer-events: none;
+}
+
+.m-lucky-hero-panda {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 92px;
+  height: 92px;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 196, 81, 0.5);
+  box-shadow:
+    0 0 20px rgba(240, 178, 58, 0.26),
+    0 8px 16px rgba(0, 0, 0, 0.42);
+  flex-shrink: 0;
+}
+
+.m-lucky-hero-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.m-lucky-hero-tag {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(245, 196, 81, 0.5);
+  background: rgba(240, 178, 58, 0.16);
+  color: #f5c451;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.m-lucky-hero-title {
+  display: block;
+  color: #ffe9b0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.m-lucky-hero-desc {
+  display: block;
+  color: #b3b7bf;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.m-lucky-quota {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 196, 81, 0.3);
+  background:
+    radial-gradient(160px 100px at 100% 0%, rgba(240, 178, 58, 0.18), transparent 72%),
+    linear-gradient(150deg, rgba(24, 21, 15, 0.96), rgba(13, 17, 25, 0.96));
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+}
+
+.m-lucky-quota-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.m-lucky-quota-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.m-lucky-quota-label {
+  color: #a9adb5;
+  font-size: 11px;
+}
+
+.m-lucky-quota-num {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  color: #ffe9b0;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-shadow: 0 0 16px rgba(240, 178, 58, 0.35);
+}
+
+.m-lucky-quota-unit {
+  color: #b9bcc4;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.m-lucky-quota-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  min-width: 0;
+}
+
+.m-lucky-quota-detail-item {
+  color: #b3b7bf;
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.m-lucky-quota-error {
+  color: #ff8f8f;
+  font-size: 11px;
+}
+
+.m-lucky-quota-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.m-lucky-empty-text {
+  color: #d7b97c;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.m-lucky-link-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 196, 81, 0.5);
+  background: linear-gradient(135deg, rgba(240, 178, 58, 0.26), rgba(240, 178, 58, 0.08));
+  color: #f5c451;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.m-lucky-result-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px dashed rgba(245, 196, 81, 0.3);
+  background: rgba(240, 178, 58, 0.06);
+}
+
+.m-lucky-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.m-lucky-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.m-lucky-section-title {
+  color: #f3e5c2;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.m-lucky-section-sub {
+  color: #8f939b;
+  font-size: 11px;
+}
+
+.m-lucky-panel {
+  padding: 8px;
+}
+
+.m-lucky-char-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m-lucky-char-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 22, 34, 0.82);
+}
+
+.m-lucky-char-card .class-emblem {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.m-lucky-char-card.active {
+  border-color: rgba(245, 196, 81, 0.7);
+  background:
+    radial-gradient(160px 80px at 100% 0%, rgba(240, 178, 58, 0.18), transparent 70%),
+    rgba(24, 25, 27, 0.94);
+  box-shadow:
+    0 0 0 1px rgba(245, 196, 81, 0.22),
+    0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.m-lucky-char-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.m-lucky-char-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.m-lucky-char-name {
+  color: #f4f4f5;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-lucky-char-card.active .m-lucky-char-name {
+  color: #ffe9b0;
+}
+
+.m-lucky-default {
+  display: flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(240, 178, 58, 0.18);
+  border: 1px solid rgba(240, 178, 58, 0.4);
+  color: #f5c451;
+  font-size: 9px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.m-lucky-char-sub {
+  color: #9ba0a8;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-lucky-char-radio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #1b1408;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.m-lucky-char-radio.active {
+  border-color: transparent;
+  background: linear-gradient(135deg, #f6d27e, #c3943f);
+  box-shadow: 0 0 12px rgba(240, 178, 58, 0.45);
+}
+
+.m-lucky-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.m-lucky-draw-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 232, 176, 0.55);
+  background: linear-gradient(135deg, #f6d27e 0%, #e8a92c 52%, #b9842c 100%);
+  color: #1b1408;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow:
+    0 10px 22px rgba(232, 169, 44, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.m-lucky-draw-btn.is-disabled {
+  opacity: 0.42;
+  box-shadow: none;
+}
+
+.m-lucky-share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 46px;
+  border-radius: 13px;
+  border: 1px solid rgba(245, 196, 81, 0.75);
+  background:
+    radial-gradient(180px 60px at 50% 0%, rgba(240, 178, 58, 0.22), transparent 72%),
+    linear-gradient(135deg, rgba(44, 33, 14, 0.96), rgba(17, 20, 27, 0.96));
+  color: #ffe2a0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 0 16px rgba(240, 178, 58, 0.28),
+    0 8px 18px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 236, 190, 0.18);
+}
+
+.m-lucky-back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c9ccd2;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.m-lucky-tip {
+  color: #7f838b;
+  font-size: 11px;
+  text-align: center;
+}
+
+.m-lucky-char-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 196, 81, 0.28);
+  background: rgba(15, 22, 34, 0.86);
+}
+
+.m-lucky-char-chip .class-emblem {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.m-lucky-char-chip-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.m-lucky-char-chip-name {
+  color: #ffe9b0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.m-lucky-char-chip-sub {
+  color: #9ba0a8;
+  font-size: 9px;
+}
+
+.m-lucky-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 4px 8px;
+}
+
+.m-lucky-loading-stage {
+  position: relative;
+  width: 222px;
+  height: 222px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.m-lucky-loading-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  border: 2px dashed rgba(245, 196, 81, 0.5);
+  box-shadow:
+    0 0 34px rgba(240, 178, 58, 0.22),
+    inset 0 0 28px rgba(240, 178, 58, 0.14);
+  animation: m-lucky-spin 7s linear infinite;
+}
+
+.m-lucky-loading-panda {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 176px;
+  height: 176px;
+  border-radius: 20px;
+  border: 1px solid rgba(245, 196, 81, 0.55);
+  box-shadow:
+    0 0 30px rgba(240, 178, 58, 0.3),
+    0 14px 26px rgba(0, 0, 0, 0.5);
+  animation: m-lucky-breathe 2.4s ease-in-out infinite;
+}
+
+.m-lucky-loading-title {
+  color: #ffe9b0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 10px rgba(240, 178, 58, 0.35);
+}
+
+.m-lucky-loading-step {
+  min-height: 18px;
+  color: #b3b7bf;
+  font-size: 12px;
+  text-align: center;
+}
+
+.m-lucky-progress {
+  width: 262px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.m-lucky-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(245, 196, 81, 0.18);
+  overflow: hidden;
+}
+
+.m-lucky-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b9842c, #f5c451 60%, #ffe9b0);
+  box-shadow: 0 0 12px rgba(240, 178, 58, 0.55);
+}
+
+.m-lucky-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #9ba0a8;
+  font-size: 11px;
+}
+
+.m-lucky-progress-value {
+  color: #f5c451;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.m-lucky-result-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0 2px;
+  text-align: center;
+}
+
+.m-lucky-sign {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 196, 81, 0.55);
+  background: linear-gradient(135deg, rgba(240, 178, 58, 0.25), rgba(240, 178, 58, 0.08));
+  color: #f5c451;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.m-lucky-result-title {
+  display: block;
+  color: #ffe9b0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.m-lucky-result-sub {
+  display: block;
+  color: #9ba0a8;
+  font-size: 11px;
+}
+
+.m-lucky-gear-card {
+  position: relative;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(163, 53, 238, 0.42);
+  background:
+    radial-gradient(200px 120px at 100% 0%, rgba(163, 53, 238, 0.16), transparent 72%),
+    linear-gradient(160deg, #17131f 0%, #11151d 58%, #0b0f16 100%);
+  box-shadow:
+    0 16px 30px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.m-lucky-gear-card.legendary {
+  border-color: rgba(255, 128, 0, 0.55);
+  background:
+    radial-gradient(200px 120px at 100% 0%, rgba(255, 128, 0, 0.22), transparent 72%),
+    linear-gradient(160deg, #21150a 0%, #16120f 58%, #0b0f16 100%);
+  box-shadow:
+    0 16px 30px rgba(0, 0, 0, 0.45),
+    0 0 26px rgba(255, 128, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.m-lucky-gear-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.m-lucky-gear-label-text {
+  color: #a9adb5;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.m-lucky-gear-quality {
+  display: flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 4px;
+  color: #d7a8ff;
+  border: 1px solid rgba(163, 53, 238, 0.45);
+  background: rgba(163, 53, 238, 0.16);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.m-lucky-gear-card.legendary .m-lucky-gear-quality {
+  color: #ffb35c;
+  border-color: rgba(255, 128, 0, 0.55);
+  background: rgba(255, 128, 0, 0.16);
+}
+
+.m-lucky-gear-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.m-lucky-gear-icon {
+  width: 68px;
+  height: 68px;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid rgba(163, 53, 238, 0.6);
+  background: rgba(10, 10, 14, 0.7);
+  box-shadow: 0 0 18px rgba(163, 53, 238, 0.26);
+  flex-shrink: 0;
+}
+
+.m-lucky-gear-card.legendary .m-lucky-gear-icon {
+  border-color: rgba(255, 128, 0, 0.7);
+  box-shadow: 0 0 20px rgba(255, 128, 0, 0.32);
+}
+
+.m-lucky-gear-icon-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+}
+
+.m-lucky-gear-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+
+.m-lucky-gear-name {
+  color: #d7a8ff;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.m-lucky-gear-card.legendary .m-lucky-gear-name {
+  color: #ffb35c;
+}
+
+.m-lucky-gear-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.m-lucky-gear-tag {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #a9adb5;
+  font-size: 10px;
+}
+
+.m-lucky-gear-blurb {
+  display: block;
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  color: #c9ccd2;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.m-lucky-fortune-card {
+  position: relative;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 140, 26, 0.55);
+  background:
+    radial-gradient(200px 130px at 0% 0%, rgba(255, 128, 0, 0.24), transparent 72%),
+    radial-gradient(160px 120px at 100% 100%, rgba(240, 178, 58, 0.16), transparent 72%),
+    linear-gradient(150deg, #22150a 0%, #181310 55%, #0c0f15 100%);
+  box-shadow:
+    0 16px 30px rgba(0, 0, 0, 0.42),
+    0 0 24px rgba(255, 128, 0, 0.16),
+    inset 0 1px 0 rgba(255, 210, 150, 0.14);
+  overflow: hidden;
+}
+
+.m-lucky-fortune-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.m-lucky-fortune-badge {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 140, 26, 0.6);
+  background: rgba(255, 128, 0, 0.18);
+  color: #ffb35c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.m-lucky-fortune-relic {
+  color: #ffd39a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.m-lucky-fortune-text {
+  position: relative;
+  z-index: 1;
+  display: block;
+  color: #ffe3c2;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+}
+
+.lucky-share-tip {
+  display: block;
+  color: #d7b97c;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+  padding: 0 4px;
+}
+
+.lucky-share-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.lucky-share-wechat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 196, 81, 0.72);
+  background: linear-gradient(135deg, #f6d27e 0%, #e8a92c 52%, #b9842c 100%);
+  color: #1b1408;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow:
+    0 0 14px rgba(240, 178, 58, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.lucky-share-save-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 196, 81, 0.45);
+  background: rgba(240, 178, 58, 0.08);
+  color: #f5c451;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lucky-share-wechat-btn.is-disabled,
+.lucky-share-save-btn.is-disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+@keyframes m-lucky-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes m-lucky-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025);
+  }
+}

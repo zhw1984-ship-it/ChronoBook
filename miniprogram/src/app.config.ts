@@ -19,6 +19,16 @@ export default defineAppConfig({
     "pages/categories/index",
     "pages/me/index",
   ],
+  subPackages: [
+    {
+      root: "pkgLucky",
+      pages: [
+        "pages/lucky/index",
+        "pages/lucky-loading/index",
+        "pages/lucky-result/index",
+      ],
+    },
+  ],
   window: {
     backgroundTextStyle: "light",
     navigationBarBackgroundColor: "#050505",

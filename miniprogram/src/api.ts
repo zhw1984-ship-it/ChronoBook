@@ -9,6 +9,7 @@ import type {
   PersonalStats,
   RaidInstance,
   DailyLedgerGroupList,
+  LuckyQuota,
   RaidLedgerGroupList,
   Transaction,
   TransactionBatchResponse,
@@ -35,6 +36,12 @@ export function apiAssetUrl(path?: string | null): string {
   if (/^https?:\/\//i.test(path)) return path;
   const origin = API_BASE_URL.replace(/\/api\/v1\/?$/, "");
   return `${origin}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+const WEB_ASSET_BASE = API_BASE_URL.replace(/\/api\/v1\/?$/, "");
+
+export function webAssetUrl(path: string): string {
+  return `${WEB_ASSET_BASE}/${path.replace(/^\//, "")}`;
 }
 
 const TOKEN_KEY = "cb_token";
@@ -344,4 +351,9 @@ export const raidInstancesApi = {
 
 export const achievementsApi = {
   me: () => request<AchievementSummary>("/achievements/me"),
+};
+
+export const luckyApi = {
+  getQuota: () => request<LuckyQuota>("/lucky/quota"),
+  draw: () => request<LuckyQuota>("/lucky/draw", { method: "POST" }),
 };
