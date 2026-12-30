@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ApiError, charactersApi, luckyApi } from "../api";
 import { ClassEmblem } from "../components/ClassEmblem";
+import { LuckyShareModal } from "../components/LuckyShareModal";
 import { MobileShell } from "../components/Shell";
 import { EmptyState, LoadingBlock } from "../components/ui";
 import { drawLuckyResult, type LuckyDrawResult } from "../luckyDraw";
@@ -328,6 +329,7 @@ export function MobileLuckyResultPage() {
   const data = stateResult ?? readStoredResult();
   const [result] = useState<StoredResult | null>(data);
   const [quota, setQuota] = useState<LuckyQuota | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -395,6 +397,13 @@ export function MobileLuckyResultPage() {
       <div className="m-lucky-actions">
         <button
           type="button"
+          className="m-lucky-share-btn"
+          onClick={() => setShareOpen(true)}
+        >
+          分享抽奖结果给微信好友
+        </button>
+        <button
+          type="button"
           className="m-lucky-draw-btn"
           disabled={!quota || noChance}
           onClick={() => navigate("/m/lucky", { replace: true })}
@@ -417,6 +426,13 @@ export function MobileLuckyResultPage() {
           返回账本
         </button>
       </div>
+
+      <LuckyShareModal
+        open={shareOpen}
+        character={character}
+        result={draw}
+        onClose={() => setShareOpen(false)}
+      />
     </MobileShell>
   );
 }

@@ -13259,6 +13259,96 @@ a.m-news-card:active {
   box-shadow: none;
 }
 
+.m-lucky-share-btn {
+  width: 100%;
+  height: 46px;
+  border-radius: 13px;
+  border: 1px solid rgba(245, 196, 81, 0.75);
+  background:
+    radial-gradient(180px 60px at 50% 0%, rgba(240, 178, 58, 0.22), transparent 72%),
+    linear-gradient(135deg, rgba(44, 33, 14, 0.96), rgba(17, 20, 27, 0.96));
+  color: #ffe2a0;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow:
+    0 0 16px rgba(240, 178, 58, 0.28),
+    0 8px 18px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 236, 190, 0.18);
+  transition: transform 0.12s ease;
+}
+
+.m-lucky-share-btn:active {
+  transform: scale(0.985);
+}
+
+.lucky-share-card {
+  width: 344px;
+  background: #0f1116;
+  border-color: rgba(245, 196, 81, 0.28);
+}
+
+.lucky-share-img {
+  max-width: 292px;
+  border-color: rgba(245, 196, 81, 0.3);
+  -webkit-touch-callout: default;
+}
+
+.lucky-share-tip {
+  color: #d7b97c;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+  padding: 0 4px;
+}
+
+.lucky-share-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.lucky-share-wechat-btn {
+  flex: 1;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 196, 81, 0.72);
+  background: linear-gradient(135deg, #f6d27e 0%, #e8a92c 52%, #b9842c 100%);
+  color: #1b1408;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow:
+    0 0 14px rgba(240, 178, 58, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.lucky-share-wechat-btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.lucky-share-save-btn {
+  width: 92px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 196, 81, 0.45);
+  background: rgba(240, 178, 58, 0.08);
+  color: #f5c451;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lucky-share-save-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .m-lucky-back-btn {
   width: 100%;
   height: 42px;
