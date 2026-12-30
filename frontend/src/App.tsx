@@ -27,6 +27,11 @@ import {
   MobileRaidLedgerDetailPage,
   MobileStatsPage,
 } from "./pages/MobilePages";
+import {
+  MobileLuckyDrawingPage,
+  MobileLuckyPage,
+  MobileLuckyResultPage,
+} from "./pages/MobileLuckyPages";
 import { MobileNewsPage } from "./pages/MobileNewsPage";
 import { MobileRaidPickerPage } from "./pages/MobileRaidPickerPage";
 import { MobilePluginImportPage } from "./pages/MobilePluginImportPage";
@@ -286,6 +291,30 @@ export default function App() {
         element={
           <RequireAuth>
             <MobilePluginImportPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/m/lucky"
+        element={
+          <RequireAuth>
+            <MobileLuckyPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/m/lucky/drawing"
+        element={
+          <RequireAuth>
+            <MobileLuckyDrawingPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/m/lucky/result"
+        element={
+          <RequireAuth>
+            <MobileLuckyResultPage />
           </RequireAuth>
         }
       />

@@ -71,6 +71,7 @@ import {
   GAME_CLASSES,
   RANGE_PRESET_LABELS,
   apiAssetUrl,
+  assetUrl,
   factionLabel,
   formatDate,
   formatDateTime,
@@ -271,6 +272,28 @@ export function MobileHomePage() {
           )}
         </button>
       </div>
+
+      <button
+        type="button"
+        className="m-lucky-banner"
+        onClick={() => navigate("/m/lucky")}
+      >
+        <span className="m-lucky-banner-glow" aria-hidden="true" />
+        <span className="m-lucky-banner-text">
+          <span className="m-lucky-banner-tag">2027 · 游戏运抽签</span>
+          <strong className="m-lucky-banner-title">抽一签看看 2027 年的游戏运</strong>
+          <span className="m-lucky-banner-sub">选角色上香 · 领本职业欧皇装备 + 橙装寄语</span>
+        </span>
+        <span className="m-lucky-banner-side">
+          <img
+            className="m-lucky-banner-img"
+            src={assetUrl("lucky/panda-incense.jpg")}
+            alt="熊猫烧香"
+            draggable={false}
+          />
+          <span className="m-lucky-banner-go">去抽签 ›</span>
+        </span>
+      </button>
 
       {banners.length > 0 && (
         <section className="m-home-news">
