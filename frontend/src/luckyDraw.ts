@@ -23,6 +23,14 @@ export interface LuckyDrawResult {
 const GEAR_BY_CLASS: Record<string, LuckyGear[]> = {
   战士: [
     {
+      name: "影之哀伤",
+      slot: "传说双手斧",
+      raid: "冰冠堡垒",
+      icon: "inv_axe_113",
+      quality: "传说",
+      blurb: "以灵魂熔铸的橙色战斧，挥下的每一击，都写着巫妖王的终章。",
+    },
+    {
       name: "死亡的选择",
       slot: "饰品",
       raid: "十字军的试炼 · 25人",
@@ -72,6 +80,14 @@ const GEAR_BY_CLASS: Record<string, LuckyGear[]> = {
     },
   ],
   圣骑士: [
+    {
+      name: "瓦兰奈尔，远古王者之锤",
+      slot: "传说单手锤",
+      raid: "奥杜尔",
+      icon: "inv_mace_99",
+      quality: "传说",
+      blurb: "远古王者之锤在手，圣光落下的每一道都带着传说。",
+    },
     {
       name: "死亡的选择",
       slot: "饰品",
@@ -157,6 +173,14 @@ const GEAR_BY_CLASS: Record<string, LuckyGear[]> = {
   ],
   潜行者: [
     {
+      name: "埃辛诺斯战刃",
+      slot: "传说战刃",
+      raid: "黑暗神殿",
+      icon: "inv_weapon_glave_01",
+      quality: "传说",
+      blurb: "伊利丹的双刃，握紧它，2027 年的每次背刺都像在跳舞。",
+    },
+    {
       name: "死亡的裁决",
       slot: "饰品",
       raid: "十字军的试炼 · 25人",
@@ -207,6 +231,14 @@ const GEAR_BY_CLASS: Record<string, LuckyGear[]> = {
   ],
   牧师: [
     {
+      name: "埃提耶什，守护者的传说之杖",
+      slot: "传说法杖",
+      raid: "纳克萨玛斯",
+      icon: "inv_staff_medivh",
+      quality: "传说",
+      blurb: "麦迪文的法杖，最后一任守护者的传承，如今交到你手里。",
+    },
+    {
       name: "天堂之焰",
       slot: "饰品",
       raid: "奥杜尔 · 25人",
@@ -249,6 +281,14 @@ const GEAR_BY_CLASS: Record<string, LuckyGear[]> = {
   ],
   死亡骑士: [
     {
+      name: "影之哀伤",
+      slot: "传说双手斧",
+      raid: "冰冠堡垒",
+      icon: "inv_axe_113",
+      quality: "传说",
+      blurb: "以灵魂熔铸的橙色战斧，挥下的每一击，都写着巫妖王的终章。",
+    },
+    {
       name: "死亡的选择",
       slot: "饰品",
       raid: "十字军的试炼 · 25人",
@@ -290,6 +330,14 @@ const GEAR_BY_CLASS: Record<string, LuckyGear[]> = {
     },
   ],
   法师: [
+    {
+      name: "埃提耶什，守护者的传说之杖",
+      slot: "传说法杖",
+      raid: "纳克萨玛斯",
+      icon: "inv_staff_medivh",
+      quality: "传说",
+      blurb: "麦迪文的法杖，最后一任守护者的传承，如今交到你手里。",
+    },
     {
       name: "天堂之焰",
       slot: "饰品",
@@ -341,6 +389,14 @@ const GEAR_BY_CLASS: Record<string, LuckyGear[]> = {
   ],
   术士: [
     {
+      name: "埃提耶什，守护者的传说之杖",
+      slot: "传说法杖",
+      raid: "纳克萨玛斯",
+      icon: "inv_staff_medivh",
+      quality: "传说",
+      blurb: "麦迪文的法杖，最后一任守护者的传承，暗影也为之低语。",
+    },
+    {
       name: "天堂之焰",
       slot: "饰品",
       raid: "奥杜尔 · 25人",
@@ -391,6 +447,14 @@ const GEAR_BY_CLASS: Record<string, LuckyGear[]> = {
   ],
   德鲁伊: [
     {
+      name: "瓦兰奈尔，远古王者之锤",
+      slot: "传说单手锤",
+      raid: "奥杜尔",
+      icon: "inv_mace_99",
+      quality: "传说",
+      blurb: "远古王者之锤在手，自然的生机与圣光一同绽放。",
+    },
+    {
       name: "天堂之焰",
       slot: "饰品",
       raid: "奥杜尔 · 25人",
@@ -440,6 +504,14 @@ const GEAR_BY_CLASS: Record<string, LuckyGear[]> = {
     },
   ],
   萨满祭司: [
+    {
+      name: "萨弗拉斯，炎魔拉格纳罗斯之手",
+      slot: "传说双手锤",
+      raid: "熔火之心",
+      icon: "inv_hammer_unique_sulfuras",
+      quality: "传说",
+      blurb: "炎魔之王的战锤，火焰与风暴都听你调遣。",
+    },
     {
       name: "天堂之焰",
       slot: "饰品",
