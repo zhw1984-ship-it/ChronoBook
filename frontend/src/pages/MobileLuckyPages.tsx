@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { ApiError, charactersApi } from "../api";
+import { ApiError, charactersApi, luckyApi } from "../api";
 import { ClassEmblem } from "../components/ClassEmblem";
 import { MobileShell } from "../components/Shell";
 import { EmptyState, LoadingBlock } from "../components/ui";
 import { drawLuckyResult, type LuckyDrawResult } from "../luckyDraw";
-import type { Character } from "../types";
+import type { Character, LuckyQuota } from "../types";
 import { assetUrl } from "../utils";
 
 const SELECTED_KEY = "cb_lucky_character";
@@ -54,6 +54,27 @@ export function MobileLuckyPage() {
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [quota, setQuota] = useState<LuckyQuota | null>(null);
+  const [quotaError, setQuotaError] = useState("");
+  const [drawing, setDrawing] = useState(false);
+  const [actionError, setActionError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    luckyApi
+      .getQuota()
+      .then((data) => {
+        if (!active) return;
+        setQuota(data);
+        setQuotaError("");
+      })
+      .catch((err) => {
+        if (active) setQuotaError(err instanceof ApiError ? err.message : "抽签次数加载失败");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -78,12 +99,29 @@ export function MobileLuckyPage() {
   }, []);
 
   const selected = characters.find((item) => item.id === selectedId) ?? null;
+  const canDraw = !!selected && !!quota && quota.remaining_chances > 0 && !drawing;
 
-  const startDraw = () => {
-    if (!selected) return;
-    sessionStorage.setItem(SELECTED_KEY, JSON.stringify(selected));
-    sessionStorage.removeItem(RESULT_KEY);
-    navigate("/m/lucky/drawing", { state: { character: selected } });
+  const startDraw = async () => {
+    if (!selected || drawing) return;
+    setDrawing(true);
+    setActionError("");
+    try {
+      const updated = await luckyApi.draw();
+      setQuota(updated);
+      setQuotaError("");
+      sessionStorage.setItem(SELECTED_KEY, JSON.stringify(selected));
+      sessionStorage.removeItem(RESULT_KEY);
+      navigate("/m/lucky/drawing", { state: { character: selected } });
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : "抽签失败，请稍后重试");
+      try {
+        setQuota(await luckyApi.getQuota());
+      } catch {
+        // 忽略刷新失败，保留当前次数展示
+      }
+    } finally {
+      setDrawing(false);
+    }
   };
 
   return (
@@ -100,6 +138,32 @@ export function MobileLuckyPage() {
           <h1>抽一签，看看 2027 年的游戏运</h1>
           <p>选一个角色上香祈福，揭晓一件属于你的时光服本命装备，再领一段橙装寄语。</p>
         </div>
+      </section>
+
+      <section className="m-lucky-quota">
+        <div className="m-lucky-quota-top">
+          <div className="m-lucky-quota-main">
+            <span className="m-lucky-quota-label">今日剩余抽签机会</span>
+            <strong className="m-lucky-quota-num">
+              {quota ? quota.remaining_chances : "--"}
+              <em>次</em>
+            </strong>
+          </div>
+          <div className="m-lucky-quota-detail">
+            <span>每日赠送 {quota?.base_chances ?? 3} 次</span>
+            <span>今日记账奖励 +{quota?.bonus_chances ?? 0} 次</span>
+            <span>今日已抽 {quota?.used_chances ?? 0} 次</span>
+          </div>
+        </div>
+        {quotaError && <div className="m-lucky-quota-error">{quotaError}</div>}
+        {quota && quota.remaining_chances <= 0 && (
+          <div className="m-lucky-quota-empty">
+            <span>今日次数已用完，每记一笔账可 +1 次机会</span>
+            <button type="button" onClick={() => navigate("/m/new")}>
+              去记一笔
+            </button>
+          </div>
+        )}
       </section>
 
       <section className="m-lucky-section">
@@ -160,15 +224,16 @@ export function MobileLuckyPage() {
       </section>
 
       <div className="m-lucky-actions">
+        {actionError && <div className="form-error">{actionError}</div>}
         <button
           type="button"
           className="m-lucky-draw-btn"
-          disabled={!selected}
+          disabled={!canDraw}
           onClick={startDraw}
         >
-          抽一签
+          {drawing ? "抽签中…" : "抽一签（消耗 1 次）"}
         </button>
-        <p className="m-lucky-tip">结果仅供娱乐，欧气请自行保管</p>
+        <p className="m-lucky-tip">每人每天 3 次机会，每记一笔账额外 +1 次</p>
       </div>
     </MobileShell>
   );

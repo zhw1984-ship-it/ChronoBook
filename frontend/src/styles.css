@@ -12963,6 +12963,112 @@ a.m-news-card:active {
   line-height: 1.6;
 }
 
+.m-lucky-quota {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 196, 81, 0.3);
+  background:
+    radial-gradient(160px 100px at 100% 0%, rgba(240, 178, 58, 0.18), transparent 72%),
+    linear-gradient(150deg, rgba(24, 21, 15, 0.96), rgba(13, 17, 25, 0.96));
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+}
+
+.m-lucky-quota-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.m-lucky-quota-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.m-lucky-quota-label {
+  color: #a9adb5;
+  font-size: 11px;
+}
+
+.m-lucky-quota-num {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  color: #ffe9b0;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-shadow: 0 0 16px rgba(240, 178, 58, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.m-lucky-quota-num em {
+  font-style: normal;
+  color: #b9bcc4;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.m-lucky-quota-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  min-width: 0;
+}
+
+.m-lucky-quota-detail span {
+  color: #b3b7bf;
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.m-lucky-quota-error {
+  color: #ff8f8f;
+  font-size: 11px;
+}
+
+.m-lucky-quota-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.m-lucky-quota-empty span {
+  color: #d7b97c;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.m-lucky-quota-empty button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 196, 81, 0.5);
+  background: linear-gradient(135deg, rgba(240, 178, 58, 0.26), rgba(240, 178, 58, 0.08));
+  color: var(--gold-strong);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 .m-lucky-section {
   display: flex;
   flex-direction: column;

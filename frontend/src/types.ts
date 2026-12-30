@@ -589,3 +589,12 @@ export interface NewsRefreshResponse {
   errors: string[];
   message: string;
 }
+
+export interface LuckyQuota {
+  date: string;
+  base_chances: number;
+  bonus_chances: number;
+  total_chances: number;
+  used_chances: number;
+  remaining_chances: number;
+}

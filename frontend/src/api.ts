@@ -18,6 +18,7 @@ import type {
   RaidLedgerGroupList,
   RolePermissionMatrix,
   GoldHistoryResponse,
+  LuckyQuota,
   NewsItem,
   NewsListResponse,
   NewsRefreshResponse,
@@ -407,6 +408,11 @@ export const newsApi = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+};
+
+export const luckyApi = {
+  getQuota: () => request<LuckyQuota>("/lucky/quota"),
+  draw: () => request<LuckyQuota>("/lucky/draw", { method: "POST" }),
 };
 
 export interface PluginImportPayload {
